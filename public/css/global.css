@@ -879,3 +879,171 @@ textarea.campo {
   font-size: 14px;
   font-weight: 600;
 }
+
+/* ==================== MÓDULO ESTUDIANTE (lo que usan varias pantallas) ==================== */
+
+/* Franja de datos debajo del título */
+.datos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 28px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.dato {
+  padding: 14px 20px;
+  border-left: 1px solid var(--borde-suave);
+}
+
+.dato:first-child {
+  border-left: 0;
+}
+
+.dato span {
+  display: block;
+  font-size: 12px;
+  color: var(--texto-secundario);
+}
+
+.dato strong {
+  font-size: 15px;
+}
+
+/* Lista de fechas académicas */
+.eventos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eventos li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--borde-suave);
+  font-size: 14px;
+}
+
+.eventos li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.eventos time {
+  color: var(--texto-secundario);
+}
+
+/* Cuadros de ánimo */
+.animo span {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+.animo.grande {
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.animo.grande span {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radio);
+}
+
+/* Opciones de 1 a 5 (check-in) hechas con los btn-check de Bootstrap */
+.escala {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.escala .btn {
+  --bs-btn-padding-y: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  white-space: normal;
+}
+
+.escala .btn .cuadro {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radio);
+}
+
+.escala .btn-check:checked + .btn {
+  border-color: var(--primario);
+  background: var(--primario-suave);
+  color: var(--texto);
+  box-shadow: inset 0 0 0 1px var(--primario);
+}
+
+/* Tarjeta de una cita */
+.tarjeta-cita {
+  padding: 16px 18px;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--secundario);
+  border-radius: var(--radio);
+}
+
+.tarjeta-cita.pendiente {
+  border-left-color: var(--alerta);
+}
+
+.tarjeta-cita.reprogramar {
+  border-left-color: var(--peligro);
+}
+
+.tarjeta-cita .cita-cuando {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tarjeta-cita .cita-quien {
+  margin: 2px 0 8px;
+  font-size: 14px;
+  color: var(--texto-secundario);
+}
+
+/* Lista corta de recursos */
+.lista-recursos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-recursos li {
+  padding: 12px 0;
+  border-top: 1px solid var(--borde-suave);
+}
+
+.lista-recursos li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.lista-recursos a {
+  font-weight: 700;
+  color: var(--primario);
+  text-decoration: none;
+}
+
+.lista-recursos a:hover {
+  text-decoration: underline;
+}
+
+.lista-recursos p {
+  font-size: 13px;
+  color: var(--texto-secundario);
+}
+
+/* Mensaje de lista vacía: una sola línea de ancho completo aunque la lista use columnas */
+.panel li.td-gris {
+  display: block;
+}

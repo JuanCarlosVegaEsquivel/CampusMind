@@ -22,6 +22,7 @@ class AuthController extends Controller {
     // ==================== INICIAR SESIÓN ====================
 
     public function index() {
+        $this->irAlEspacioSiHaySesion();
         $this->view('../../Pantallas publicas y generales/iniciar-sesion/iniciar-sesion', [
             'titulo' => 'Iniciar sesión',
             'pagina' => 'login',
@@ -66,9 +67,15 @@ class AuthController extends Controller {
 
         echo json_encode([
             'success' => true,
-            'message' => 'Bienvenido, ' . $usuario['nombre'],
+            'message' => $this->saludo($usuario),
             'url' => BASE_URL . $this->destinos[$usuario['rol']]
         ]);
+    }
+
+    // Saludo según los pronombres de Mi perfil; si no los indicó (o usa elle), un saludo neutro
+    private function saludo($usuario) {
+        $saludos = ['él' => 'Bienvenido, ', 'ella' => 'Bienvenida, '];
+        return ($saludos[$usuario['pronombres'] ?? ''] ?? 'Le damos la bienvenida, ') . $usuario['nombre'];
     }
 
     // Lleva a la persona a la pantalla principal de su rol
@@ -77,6 +84,13 @@ class AuthController extends Controller {
             $this->redirect('/auth/index');
         }
         $this->redirect($this->destinos[$_SESSION['user_rol']]);
+    }
+
+    // Si ya inició sesión no tiene sentido mostrarle el login o el registro
+    private function irAlEspacioSiHaySesion() {
+        if (isset($_SESSION['user_id'])) {
+            $this->redirect($this->destinos[$_SESSION['user_rol']]);
+        }
     }
 
     // Texto que se muestra debajo del nombre en la barra superior
@@ -94,6 +108,7 @@ class AuthController extends Controller {
     // ==================== REGISTRO ====================
 
     public function registro() {
+        $this->irAlEspacioSiHaySesion();
         $this->view('../../Pantallas publicas y generales/registro/registro', [
             'titulo' => 'Crear mi cuenta',
             'pagina' => 'registro',
@@ -155,7 +170,6 @@ class AuthController extends Controller {
             'correo' => $correo,
             'password' => $clave,
             'rol' => 'estudiante',
-            'carne' => null,
             'carrera' => null
         ]);
 
@@ -166,14 +180,11 @@ class AuthController extends Controller {
         }
     }
 
-    // Mismos requisitos que se muestran en la pantalla
-    private function claveValida($clave) {
-        return strlen($clave) >= 8 && preg_match('/[A-ZÁÉÍÓÚÑ]/u', $clave) && preg_match('/\d/', $clave);
-    }
 
     // ==================== RECUPERAR CONTRASEÑA ====================
 
     public function recuperar() {
+        $this->irAlEspacioSiHaySesion();
         $this->view('../../Pantallas publicas y generales/recuperar-contrasena/recuperar-contrasena', [
             'titulo' => 'Recuperar contraseña',
             'pagina' => 'login',

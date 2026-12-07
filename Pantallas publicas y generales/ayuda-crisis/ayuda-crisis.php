@@ -17,7 +17,7 @@
         <h2>Riesgo inmediato</h2>
         <p>Si usted o alguien cerca puede hacerse daño en este momento, llame de inmediato.</p>
       </div>
-      <a href="tel:911" class="numero-grande">911</a>
+      <span class="numero-grande">911</span>
     </article>
 
     <div class="columnas columnas-crisis">
@@ -34,11 +34,18 @@
         <div class="panel-titulo">
           <h2>Mientras tanto</h2>
         </div>
-        <ul class="requisitos" id="listaConsejos"></ul>
+        <ul class="requisitos puntos" id="listaConsejos"></ul>
+        <?php if (($_SESSION['user_rol'] ?? '') === 'estudiante'): ?>
+        <p class="privado">
+          Si desea hablar con un profesional de su universidad,
+          <a href="<?= BASE_URL ?>/miscitas/solicitar" class="enlace">solicite una cita</a>.
+        </p>
+        <?php elseif (!isset($_SESSION['user_id'])): ?>
         <p class="privado">
           Si desea hablar con un profesional de su universidad,
           <a href="<?= BASE_URL ?>/auth/index" class="enlace">inicie sesión</a> y solicite una cita.
         </p>
+        <?php endif; ?>
       </article>
     </div>
 

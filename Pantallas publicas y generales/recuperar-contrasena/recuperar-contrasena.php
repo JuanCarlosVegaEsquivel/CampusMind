@@ -10,9 +10,9 @@
 
     <div class="columnas formulario-lado">
       <article class="panel">
-        <form id="formRecuperar" class="formulario" novalidate>
+        <form id="formRecuperar" class="formulario" method="post" novalidate>
           <div class="grupo-formulario">
-            <label for="correo">Correo institucional</label>
+            <label for="correo">Correo</label>
             <input type="email" id="correo" name="correo" class="campo" autocomplete="email" placeholder="nombre@ufide.ac.cr" />
           </div>
 

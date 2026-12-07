@@ -46,7 +46,7 @@
     <article class="panel">
         <div class="panel-titulo"><h2 id="formTitle">Nuevo recurso</h2></div>
 
-        <form id="formRecurso" class="formulario" novalidate>
+        <form id="formRecurso" class="formulario" method="post" novalidate>
             <input type="hidden" id="recursoId" name="id">
             <div class="grupo-formulario">
                 <label for="recursoTitulo">Título</label>

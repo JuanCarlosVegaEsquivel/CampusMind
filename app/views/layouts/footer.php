@@ -15,7 +15,7 @@
                     <p class="mb-0" id="textoConfirmar"></p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secundario" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-secundario" data-bs-dismiss="modal" id="btnNoConfirmar">Cancelar</button>
                     <button type="button" class="btn" id="btnConfirmar"></button>
                 </div>
             </div>

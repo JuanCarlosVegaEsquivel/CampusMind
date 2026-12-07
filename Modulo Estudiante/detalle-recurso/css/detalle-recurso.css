@@ -1,0 +1,22 @@
+/* ==================== ESTUDIANTE: DETALLE DEL RECURSO ==================== */
+
+.contenido-recurso p {
+  margin-bottom: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.aviso-apoyo {
+  border-left: 4px solid var(--secundario);
+}
+
+.aviso-apoyo h2 {
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+
+.aviso-apoyo p {
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: var(--texto-secundario);
+}

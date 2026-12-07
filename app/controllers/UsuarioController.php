@@ -96,9 +96,8 @@ class UsuarioController extends Controller {
             return;
         }
 
-        // El carné y la carrera solo aplican a estudiantes
+        // La carrera solo aplica a estudiantes (el carné lo genera el sistema y no se cambia)
         if($user['rol'] != 'estudiante'){
-            $data['carne'] = null;
             $data['carrera'] = null;
         }
 
@@ -138,7 +137,7 @@ class UsuarioController extends Controller {
     }
 
     private function limpiarDatos($data) {
-        $campos = ['nombre', 'apellidos', 'correo', 'password', 'rol', 'carne', 'carrera'];
+        $campos = ['nombre', 'apellidos', 'correo', 'password', 'rol', 'carrera'];
         $limpio = [];
         foreach ($campos as $campo) {
             $valor = trim($data[$campo] ?? '');
@@ -152,8 +151,9 @@ class UsuarioController extends Controller {
             return 'El correo no es válido';
         }
 
-        if(!empty($data['password']) && strlen($data['password']) < 8){
-            return 'La contraseña debe tener al menos 8 caracteres';
+        // Al editar se puede dejar en blanco; si se escribe, cumple las mismas reglas que en el registro
+        if(!empty($data['password']) && !$this->claveValida($data['password'])){
+            return 'La contraseña debe tener al menos 8 caracteres, una mayúscula y un número';
         }
 
         // Verificamos que el correo no lo tenga otro usuario

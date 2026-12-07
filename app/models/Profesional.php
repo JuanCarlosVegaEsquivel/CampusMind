@@ -68,10 +68,13 @@ class Profesional {
         $this->db->begin_transaction();
 
         try {
-            $query = "INSERT INTO usuarios (nombre, apellidos, correo, password, rol) VALUES (?, ?, ?, ?, 'profesional')";
+            require_once '../app/models/Usuario.php';
+            $carne = (new Usuario())->siguienteCarne('profesional');
+
+            $query = "INSERT INTO usuarios (nombre, apellidos, correo, password, rol, carne) VALUES (?, ?, ?, ?, 'profesional', ?)";
             $stmt = $this->db->prepare($query);
             $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
-            $stmt->bind_param("ssss", $data['nombre'], $data['apellidos'], $data['correo'], $hashedPassword);
+            $stmt->bind_param("sssss", $data['nombre'], $data['apellidos'], $data['correo'], $hashedPassword, $carne);
             $stmt->execute();
             $usuarioId = $this->db->insert_id;
 
@@ -79,9 +82,11 @@ class Profesional {
             $stmt = $this->db->prepare($query);
             $stmt->bind_param("issssi", $usuarioId, $data['area'], $data['especialidad'], $data['colegiado'], $data['modalidad'], $data['cupo_semanal']);
             $stmt->execute();
+            // Se guarda antes del commit: después de él, insert_id ya no tiene el id
+            $profesionalId = $this->db->insert_id;
 
             $this->db->commit();
-            return $this->db->insert_id;
+            return $profesionalId;
         } catch (mysqli_sql_exception $e) {
             $this->db->rollback();
             return false;
@@ -127,5 +132,23 @@ class Profesional {
         $stmt = $this->db->prepare($query);
         $stmt->bind_param("ssssisi", $data['hora_inicio'], $data['hora_fin'], $data['almuerzo_inicio'], $data['almuerzo_fin'], $data['duracion_cita'], $data['modalidad'], $id);
         return $stmt->execute();
+    }
+
+    // Profesionales con cuenta activa, para que el estudiante elija con quién pedir cita
+    public function getDisponibles() {
+        $query = "SELECT p.id, p.area, p.especialidad, p.modalidad, p.duracion_cita,
+                         p.hora_inicio, p.hora_fin, u.nombre, u.apellidos
+                  FROM profesionales p
+                  JOIN usuarios u ON u.id = p.usuario_id
+                  WHERE u.activo = 1
+                  ORDER BY u.nombre";
+        $result = $this->db->query($query);
+        $profesionales = [];
+        if ($result && $result->num_rows > 0) {
+            while ($row = $result->fetch_assoc()) {
+                $profesionales[] = $row;
+            }
+        }
+        return $profesionales;
     }
 }

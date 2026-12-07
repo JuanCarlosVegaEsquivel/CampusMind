@@ -6,7 +6,7 @@ const secciones = [
     titulo: "Qué datos guardamos",
     parrafos: ["Guardamos únicamente lo necesario para que la plataforma funcione:"],
     lista: [
-      "Sus datos de cuenta: nombre, apellidos y correo institucional.",
+      "Sus datos de cuenta: nombre, apellidos y correo.",
       "Sus registros de ánimo y estrés, y las notas que usted agregue.",
       "Sus exámenes y entregas del calendario académico.",
       "Sus citas con profesionales.",
@@ -37,7 +37,7 @@ const secciones = [
     id: "derechos",
     titulo: "Sus derechos",
     parrafos: [
-      "Conforme a la Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales de Costa Rica, usted puede acceder a sus datos, corregirlos y solicitar que se eliminen. Puede pedirlo desde su perfil o escribiendo al equipo de la plataforma.",
+      "Conforme a la Ley 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales de Costa Rica, usted puede acceder a sus datos y corregirlos. Puede verlos y actualizarlos desde Mi perfil.",
     ],
   },
   {

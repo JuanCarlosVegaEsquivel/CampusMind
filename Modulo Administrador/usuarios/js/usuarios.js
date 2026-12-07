@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
             apellidos: document.getElementById('userApellidos').value,
             correo: document.getElementById('userCorreo').value,
             rol: userRol.value,
-            carne: document.getElementById('userCarne').value,
+
             carrera: document.getElementById('userCarrera').value,
             password: userPassword.value
         };
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('buscarUsuario').addEventListener('input', (event) => {
-        filtroUsuarios.texto = event.target.value.trim().toLowerCase();
+        filtroUsuarios.texto = normalizarTexto(event.target.value);
         mostrarUsuarios();
     });
 });
@@ -145,13 +145,12 @@ function mostrarUsuarios() {
     const { grupo, texto } = filtroUsuarios;
     const visibles = usuarios.filter((usuario) => {
         const coincideGrupo = grupo === "todas" || usuario.rol === grupo;
-        const busqueda = `${usuario.nombre} ${usuario.apellidos} ${usuario.correo} ${usuario.carne ?? ''}`.toLowerCase();
+        const busqueda = normalizarTexto(`${usuario.nombre} ${usuario.apellidos} ${usuario.correo} ${usuario.carne ?? ''}`);
         return coincideGrupo && busqueda.includes(texto);
     });
 
     visibles.forEach(usuario => {
         const activa = Number(usuario.activo) === 1;
-        const identificacion = usuario.rol === 'profesional' ? (usuario.colegiado ? `Col. ${usuario.colegiado}` : '') : (usuario.carne ?? '');
 
         const botonEstado = usuario.rol === 'administrador'
             ? ''
@@ -160,7 +159,7 @@ function mostrarUsuarios() {
         const tr = document.createElement('tr');
         tr.innerHTML = `
             <td><span class="td-nombre">${escaparHtml(usuario.nombre)} ${escaparHtml(usuario.apellidos)}</span><br><span class="td-sub">${escaparHtml(usuario.correo)}</span></td>
-            <td class="${identificacion ? '' : 'td-gris'}">${escaparHtml(identificacion) || '—'}</td>
+            <td class="${usuario.carne ? '' : 'td-gris'}">${escaparHtml(usuario.carne ?? '') || '—'}</td>
             <td><span class="${roles[usuario.rol].sello}">${roles[usuario.rol].texto}</span></td>
             <td><span class="estado ${activa ? 'activa' : 'desactivada'}">${activa ? 'Activa' : 'Desactivada'}</span></td>
             <td class="${activa ? '' : 'td-gris'}">${textoHace(usuario.ultimo_ingreso)}</td>

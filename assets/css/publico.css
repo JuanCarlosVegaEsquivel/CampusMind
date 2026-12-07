@@ -64,6 +64,20 @@ main.contenedor {
   background: var(--primario);
 }
 
+/* Misma lista pero de puntos informativos (no son casillas por marcar) */
+.requisitos.puntos li {
+  align-items: baseline;
+}
+
+.requisitos.puntos li::before {
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primario);
+  transform: translateY(-2px);
+}
+
 /* Tarjetas y pasos */
 .rejilla-tarjetas {
   display: grid;

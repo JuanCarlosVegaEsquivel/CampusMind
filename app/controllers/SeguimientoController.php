@@ -22,7 +22,7 @@ class SeguimientoController extends Controller {
         if (!$this->buscarSeguimiento($id)) {
             $this->redirect('/seguimiento/index');
         }
-        $this->view('../../Modulo Profesional/detalle-estudiante/detalle-estudiante', ['titulo' => 'Detalle del estudiante', 'pagina' => 'seguimiento', 'css' => 'Modulo Profesional/detalle-estudiante/css/detalle-estudiante.css', 'id' => (int) $id]);
+        $this->view('../../Modulo Profesional/detalle-estudiante/detalle-estudiante', ['titulo' => 'Detalle del estudiante', 'pagina' => 'seguimiento', 'css' => 'Modulo Profesional/detalle-estudiante/css/detalle-estudiante.css', 'id' => (int) $id, 'volver' => ['texto' => 'Estudiantes en seguimiento', 'url' => '/seguimiento/index']]);
     }
 
 

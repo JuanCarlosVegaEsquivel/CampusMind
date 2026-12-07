@@ -31,8 +31,10 @@ lineas.forEach(({ nombre, detalle, numero }) => {
   const linea = document.createElement("div");
   linea.className = "linea";
 
+  // Solo se muestra el número, sin enlace, para que un clic no inicie una llamada.
+  // Si todavía no hay número, se indica que está por definir.
   const contacto = numero
-    ? `<a href="tel:${numero}" class="linea-numero">${numero}</a>`
+    ? `<span class="linea-numero">${numero}</span>`
     : `<span class="sello ambar">Por definir</span>`;
 
   linea.innerHTML = `<div>

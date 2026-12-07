@@ -7,7 +7,7 @@
             <button type="button" class="btn-close" id="closeCitaModal" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-        <form id="citaForm" class="formulario">
+        <form id="citaForm" class="formulario" method="post">
             <div class="grupo-formulario" id="grupoCitaEstudiante">
                 <label for="citaEstudiante">Estudiante</label>
                 <select id="citaEstudiante" name="seguimiento_id" class="campo" required></select>

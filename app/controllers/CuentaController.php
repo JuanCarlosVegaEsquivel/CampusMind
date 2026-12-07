@@ -36,7 +36,7 @@ class CuentaController extends Controller {
             return;
         }
 
-        if(strlen($nueva) < 8 || !preg_match('/[A-ZÁÉÍÓÚÑ]/u', $nueva) || !preg_match('/\d/', $nueva)){
+        if(!$this->claveValida($nueva)){
             echo json_encode(['success' => false, 'message' => 'La contraseña nueva no cumple todos los requisitos']);
             return;
         }

@@ -16,7 +16,7 @@
     <div class="columnas formulario-lado">
       <!-- SECCIÓN: FORMULARIO -->
       <article class="panel">
-        <form id="formRestablecer" class="formulario" novalidate>
+        <form id="formRestablecer" class="formulario" method="post" novalidate>
           <input type="hidden" id="token" value="<?= htmlspecialchars($data['token']) ?>" />
 
           <div class="grupo-formulario">

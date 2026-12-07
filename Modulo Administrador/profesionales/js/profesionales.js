@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('buscarProfesional').addEventListener('input', (event) => {
-        filtroProfesionales.texto = event.target.value.trim().toLowerCase();
+        filtroProfesionales.texto = normalizarTexto(event.target.value);
         mostrarProfesionales();
     });
 });
@@ -123,7 +123,7 @@ function mostrarProfesionales() {
     const { grupo, texto } = filtroProfesionales;
     const visibles = profesionales.filter((profesional) => {
         const coincideGrupo = grupo === "todas" || profesional.area === grupo;
-        const busqueda = `${profesional.nombre} ${profesional.apellidos} ${profesional.colegiado}`.toLowerCase();
+        const busqueda = normalizarTexto(`${profesional.nombre} ${profesional.apellidos} ${profesional.colegiado}`);
         return coincideGrupo && busqueda.includes(texto);
     });
 

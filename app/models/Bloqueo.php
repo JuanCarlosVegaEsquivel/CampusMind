@@ -35,14 +35,28 @@ class Bloqueo {
         return false;
     }
 
-    // ¿La hora cae dentro de un horario bloqueado?
-    public function estaBloqueado($profesionalId, $fecha, $hora) {
+    // ¿Una cita de $hora a $horaFin se cruza con un horario bloqueado?
+    public function estaBloqueado($profesionalId, $fecha, $hora, $horaFin) {
         $query = "SELECT COUNT(*) AS total FROM bloqueos
-                  WHERE profesional_id = ? AND fecha = ? AND ? >= hora_inicio AND ? < hora_fin";
+                  WHERE profesional_id = ? AND fecha = ? AND hora_inicio < ? AND hora_fin > ?";
         $stmt = $this->db->prepare($query);
-        $stmt->bind_param("isss", $profesionalId, $fecha, $hora, $hora);
+        $stmt->bind_param("isss", $profesionalId, $fecha, $horaFin, $hora);
         $stmt->execute();
         $result = $stmt->get_result();
         return $result->fetch_assoc()['total'] > 0;
+    }
+
+    // Horarios bloqueados de un día
+    public function getByFecha($profesionalId, $fecha) {
+        $query = "SELECT hora_inicio, hora_fin FROM bloqueos WHERE profesional_id = ? AND fecha = ?";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("is", $profesionalId, $fecha);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $bloqueos = [];
+        while ($row = $result->fetch_assoc()) {
+            $bloqueos[] = $row;
+        }
+        return $bloqueos;
     }
 }

@@ -113,7 +113,7 @@ class AgendaController extends Controller {
             return;
         }
 
-        if($bloqueo['motivo'] && strlen($bloqueo['motivo']) > 100){
+        if($bloqueo['motivo'] && mb_strlen($bloqueo['motivo']) > 100){
             echo json_encode(['success' => false, 'message' => 'El motivo no puede tener más de 100 caracteres']);
             return;
         }
@@ -125,6 +125,13 @@ class AgendaController extends Controller {
 
         if(!$this->model('Cita')->esFutura($bloqueo['fecha'] . ' ' . $bloqueo['hora_fin'])){
             echo json_encode(['success' => false, 'message' => 'No se puede bloquear un horario que ya pasó']);
+            return;
+        }
+
+        // No se bloquea encima de citas: primero hay que moverlas o cancelarlas
+        $duracion = (int) $this->horario()['duracion_cita'];
+        if($this->model('Cita')->hayCitasEntre($this->profesional['id'], $bloqueo['fecha'] . ' ' . $bloqueo['hora_inicio'], $bloqueo['fecha'] . ' ' . $bloqueo['hora_fin'], $duracion)){
+            echo json_encode(['success' => false, 'message' => 'Ya tiene citas o solicitudes en ese horario. Muévalas o cancélelas antes de bloquearlo']);
             return;
         }
 

@@ -36,7 +36,7 @@ async function loadSolicitudes() {
                 <p class="cita-texto">${texto}</p>
                 <div class="acciones">
                     <button class="btn btn-primario" onclick="responderSolicitud(${solicitud.id}, 'apiAceptar')">Aceptar</button>
-                    <button class="btn-texto" onclick="responderSolicitud(${solicitud.id}, 'apiRechazar')">${esCambio ? 'Mantener la hora original' : 'Rechazar'}</button>
+                    <button class="btn-texto" onclick="rechazarSolicitud(${solicitud.id}, ${esCambio})">${esCambio ? 'Mantener la hora original' : 'Rechazar'}</button>
                 </div>
             `;
             lista.appendChild(item);
@@ -49,6 +49,25 @@ async function loadSolicitudes() {
 
     } catch (error) {
         lista.innerHTML = '<p class="td-gris">No se pudieron cargar las solicitudes.</p>';
+    }
+}
+
+// Rechazar no se puede deshacer, así que se pregunta antes
+async function rechazarSolicitud(id, esCambio) {
+    const confirmado = await confirmar(esCambio
+        ? {
+            titulo: 'Mantener la hora original',
+            texto: '¿Quiere rechazar la nueva hora que pidió el estudiante? La cita se queda a la hora que ya tenía.',
+            boton: 'Sí, mantener la hora',
+        }
+        : {
+            titulo: 'Rechazar solicitud',
+            texto: '¿Quiere rechazar esta solicitud de cita? El estudiante verá que no fue aceptada y tendrá que pedir otra.',
+            boton: 'Sí, rechazar',
+            peligro: true,
+        });
+    if (confirmado) {
+        responderSolicitud(id, 'apiRechazar');
     }
 }
 
@@ -75,6 +94,15 @@ async function responderSolicitud(id, accion) {
 }
 
 async function marcarAtendida(id) {
+    const confirmado = await confirmar({
+        titulo: 'Marcar atendida',
+        texto: '¿Confirma que esta cita ya se atendió? Después no se podrá cambiar.',
+        boton: 'Sí, marcar atendida',
+    });
+    if (!confirmado) {
+        return;
+    }
+
     try {
         const response = await fetch(`${BASE_URL}/cita/apiAtendida/${id}`, {
             method: 'POST'

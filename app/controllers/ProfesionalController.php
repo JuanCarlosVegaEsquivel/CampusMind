@@ -125,8 +125,9 @@ class ProfesionalController extends Controller {
             return 'El correo no es válido';
         }
 
-        if(!empty($data['password']) && strlen($data['password']) < 8){
-            return 'La contraseña debe tener al menos 8 caracteres';
+        // Al editar se puede dejar en blanco; si se escribe, cumple las mismas reglas que en el registro
+        if(!empty($data['password']) && !$this->claveValida($data['password'])){
+            return 'La contraseña debe tener al menos 8 caracteres, una mayúscula y un número';
         }
 
         if(!in_array($data['area'], ['psicologia', 'orientacion'])){

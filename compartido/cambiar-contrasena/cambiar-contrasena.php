@@ -11,7 +11,7 @@
 <div class="columnas contrasena">
     <!-- SECCIÓN: FORMULARIO -->
     <article class="panel">
-        <form id="formContrasena" class="formulario" novalidate>
+        <form id="formContrasena" class="formulario" method="post" novalidate>
             <div class="grupo-formulario">
                 <label for="claveActual">Contraseña actual</label>
                 <div class="campo-con-boton">

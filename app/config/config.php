@@ -2,7 +2,7 @@
 // Configuración de la base de datos
 define('DB_HOST', 'localhost');
 define('DB_USER', 'root');
-define('DB_PASS', ''); //colocar la contrasenia propia, eliminarla antes de un commit
+define('DB_PASS', '');  // Colocar la contrasenia propia, eliminarla antes de un commit
 define('DB_NAME', 'campusmind');
 
 // Configuración de la URL base

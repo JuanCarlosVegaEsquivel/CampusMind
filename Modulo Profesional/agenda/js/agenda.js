@@ -19,6 +19,9 @@ const textosModalidad = {
 const diaDeHoy = new Date().getDay();
 let semanaActual = diaDeHoy === 0 || diaDeHoy === 6 ? 1 : 0;
 let horario = null;
+let citasAgenda = [];
+// La cita que está abierta en el modal de gestión
+let citaGestion = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('agenda.js loaded!');
@@ -84,7 +87,95 @@ document.addEventListener('DOMContentLoaded', () => {
 
         await guardar(`${BASE_URL}/agenda/apiHorario`, data, 'btnGuardarHorario', horarioModal);
     });
+
+    // ---------- Mover o cancelar una cita confirmada ----------
+    const gestionModal = document.getElementById('gestionModal');
+
+    document.getElementById('moverForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const data = {
+            fecha: document.getElementById('moverFecha').value,
+            hora: document.getElementById('moverHora').value
+        };
+
+        await guardar(`${BASE_URL}/cita/apiMover/${citaGestion.id}`, data, 'btnMoverCita', gestionModal);
+    });
+
+    document.getElementById('btnCancelarCita').addEventListener('click', async () => {
+        const cita = citaGestion;
+        // El modal de confirmación no se puede abrir encima de otro modal
+        cerrarModal(gestionModal);
+
+        const confirmado = await confirmar({
+            titulo: 'Cancelar cita',
+            texto: `¿Quiere cancelar la cita del ${fechaHora(cita.fecha_hora)} con ${cita.estudiante}? El estudiante la verá cancelada en Mis citas y el espacio quedará libre.`,
+            boton: 'Sí, cancelar la cita',
+            cancelar: 'No, mantenerla',
+            peligro: true,
+        });
+        if (!confirmado) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${BASE_URL}/cita/apiCancelar/${cita.id}`, { method: 'POST' });
+            const result = await response.json();
+
+            if (result.success) {
+                mostrarAlerta('Listo', result.message, 'success');
+                loadAgenda();
+                loadContadorMenu();
+            } else {
+                mostrarAlerta('Error', result.message, 'error');
+            }
+        } catch (error) {
+            mostrarAlerta('Error', 'Ocurrió un error al cancelar la cita', 'error');
+        }
+    });
 });
+
+// Al tocar una cita de la agenda se abre con sus datos; si está confirmada y no ha pasado,
+// se le puede cambiar la hora o cancelar
+function abrirGestion(id) {
+    const cita = citasAgenda.find((item) => Number(item.id) === id);
+    if (!cita) {
+        return;
+    }
+    citaGestion = cita;
+
+    const lugar = cita.modalidad === 'presencial' ? `Presencial${cita.lugar ? ', ' + cita.lugar : ''}` : 'Virtual';
+    document.getElementById('gestionTitulo').innerText = cita.estudiante;
+    document.getElementById('gestionCuando').innerText = `${fechaHora(cita.fecha_hora)} · ${textosEstadoCita[cita.estado]}`;
+    document.getElementById('gestionDetalle').innerText = `${lugar} · ${cita.motivo || 'Sin motivo indicado'}`;
+
+    const verEstudiante = document.getElementById('gestionVerEstudiante');
+    verEstudiante.classList.toggle('d-none', !cita.seguimiento_id);
+    verEstudiante.href = `${BASE_URL}/seguimiento/detalle/${cita.seguimiento_id}`;
+
+    const futura = crearFecha(cita.fecha_hora) > new Date();
+    const sePuedeMover = futura && (cita.estado === 'confirmada' || cita.estado === 'reprogramar');
+    document.getElementById('moverForm').classList.toggle('d-none', !sePuedeMover);
+
+    let aviso = '';
+    if (cita.estado === 'pendiente') {
+        aviso = 'Es una solicitud: respóndala en "Solicitudes por responder".';
+    } else if (!sePuedeMover && cita.estado !== 'atendida') {
+        aviso = 'Esta cita ya empezó o ya pasó, así que no se puede mover ni cancelar.';
+    }
+    document.getElementById('gestionAviso').innerText = aviso;
+    document.getElementById('gestionAviso').classList.toggle('d-none', aviso === '');
+
+    if (sePuedeMover) {
+        document.getElementById('moverFecha').value = cita.fecha_hora.substring(0, 10);
+        document.getElementById('moverHora').value = horaCorta(cita.fecha_hora);
+        document.getElementById('moverAyuda').innerText = cita.estado === 'reprogramar'
+            ? 'El estudiante pidió otra hora. Si la mueve aquí, la cita queda confirmada a la hora que usted elija y esa solicitud se cierra.'
+            : 'La cita queda confirmada a la nueva hora y el estudiante la ve en Mis citas.';
+    }
+
+    abrirModal(document.getElementById('gestionModal'));
+}
 
 // solicitudes.js y agendar-cita.js las llaman después de guardar algo
 function alCambiarSolicitudes() {
@@ -144,6 +235,7 @@ async function loadAgenda() {
 
         const datos = result.data;
         horario = datos.horario;
+        citasAgenda = datos.citas;
 
         mostrarEncabezado(datos);
         dibujarAgenda(datos);
@@ -249,10 +341,10 @@ function dibujarAgenda(datos) {
             estado = 'en-curso';
         }
 
-        const bloque = document.createElement(cita.seguimiento_id ? 'a' : 'div');
-        if (cita.seguimiento_id) {
-            bloque.href = `${BASE_URL}/seguimiento/detalle/${cita.seguimiento_id}`;
-        }
+        // Al tocarla se abre la cita para ver al estudiante, moverla o cancelarla
+        const bloque = document.createElement('button');
+        bloque.type = 'button';
+        bloque.addEventListener('click', () => abrirGestion(Number(cita.id)));
         bloque.className = `bloque ${estado}`;
         // Tooltip con el motivo y el lugar de la cita
         const lugar = cita.modalidad === 'presencial' ? `Presencial${cita.lugar ? ', ' + cita.lugar : ''}` : 'Virtual';

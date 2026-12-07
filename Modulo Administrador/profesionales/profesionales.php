@@ -57,7 +57,7 @@
             <button type="button" class="btn-close" id="closeModal" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-        <form id="profesionalForm" class="formulario">
+        <form id="profesionalForm" class="formulario" method="post">
             <input type="hidden" id="profesionalId" name="id">
             <div class="fila-campos">
                 <div class="grupo-formulario">
@@ -106,7 +106,7 @@
             </div>
             <div class="grupo-formulario">
                 <label for="profPassword">Contraseña</label>
-                <input type="password" id="profPassword" name="password" class="campo" placeholder="Al menos 8 caracteres">
+                <input type="password" id="profPassword" name="password" class="campo" placeholder="8 caracteres o más, con una mayúscula y un número">
                 <span class="ayuda" id="passwordHelp" style="display: none;">Dejar en blanco para mantener la contraseña actual.</span>
             </div>
             <button type="submit" class="btn btn-primario" id="btnSave">Guardar profesional</button>

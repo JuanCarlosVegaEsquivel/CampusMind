@@ -5,11 +5,11 @@ const nombre = document.querySelector("#nombre");
 const apellidos = document.querySelector("#apellidos");
 const correo = document.querySelector("#correo");
 const clave = document.querySelector("#clave");
-const confirmar = document.querySelector("#confirmar");
+const confirmarClave = document.querySelector("#confirmar");
 const acepto = document.querySelector("#acepto");
 
 const revisarRequisitos = () => {
-  const cumple = revisarClave(clave.value, confirmar.value);
+  const cumple = revisarClave(clave.value, confirmarClave.value);
 
   document.querySelectorAll("[data-requisito]").forEach((item) => {
     item.classList.toggle("cumple", cumple[item.dataset.requisito]);
@@ -62,7 +62,7 @@ formRegistro.addEventListener("submit", async (event) => {
   }
 
   if (!cumple.iguales) {
-    marcarError(confirmar, "Las contraseñas no coinciden.");
+    marcarError(confirmarClave, "Las contraseñas no coinciden.");
     return;
   }
 
@@ -85,7 +85,7 @@ formRegistro.addEventListener("submit", async (event) => {
         apellidos: apellidos.value.trim(),
         correo: correo.value.trim(),
         clave: clave.value,
-        confirmar: confirmar.value,
+        confirmar: confirmarClave.value,
         acepto: acepto.checked,
       }),
     });

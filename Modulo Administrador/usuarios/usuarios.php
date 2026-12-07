@@ -36,7 +36,7 @@
         <thead>
             <tr>
                 <th scope="col">Persona</th>
-                <th scope="col">Carné o colegiado</th>
+                <th scope="col">Carné</th>
                 <th scope="col">Rol</th>
                 <th scope="col">Estado</th>
                 <th scope="col">Último ingreso</th>
@@ -63,7 +63,7 @@
             <button type="button" class="btn-close" id="closeModal" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-        <form id="userForm" class="formulario">
+        <form id="userForm" class="formulario" method="post">
             <input type="hidden" id="userId" name="id">
             <div class="fila-campos">
                 <div class="grupo-formulario">
@@ -87,21 +87,20 @@
                 </select>
                 <span class="ayuda">Los profesionales se agregan desde la pantalla Profesionales.</span>
             </div>
-            <div id="camposEstudiante">
-                <div class="fila-campos">
-                    <div class="grupo-formulario">
-                        <label for="userCarne">Carné</label>
-                        <input type="text" id="userCarne" name="carne" class="campo">
-                    </div>
-                    <div class="grupo-formulario">
-                        <label for="userCarrera">Carrera</label>
-                        <input type="text" id="userCarrera" name="carrera" class="campo">
-                    </div>
+            <div class="fila-campos">
+                <div class="grupo-formulario">
+                    <label for="userCarne">Carné</label>
+                    <input type="text" id="userCarne" class="campo" disabled placeholder="Se asigna solo al guardar">
+                    <span class="ayuda">Lo genera el sistema y no se cambia.</span>
+                </div>
+                <div class="grupo-formulario" id="camposEstudiante">
+                    <label for="userCarrera">Carrera</label>
+                    <input type="text" id="userCarrera" name="carrera" class="campo">
                 </div>
             </div>
             <div class="grupo-formulario">
                 <label for="userPassword">Contraseña</label>
-                <input type="password" id="userPassword" name="password" class="campo" placeholder="Al menos 8 caracteres">
+                <input type="password" id="userPassword" name="password" class="campo" placeholder="8 caracteres o más, con una mayúscula y un número">
                 <span class="ayuda" id="passwordHelp" style="display: none;">Dejar en blanco para mantener la contraseña actual.</span>
             </div>
             <button type="submit" class="btn btn-primario" id="btnSave">Guardar usuario</button>

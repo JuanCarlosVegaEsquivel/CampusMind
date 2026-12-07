@@ -5,7 +5,7 @@
         <p class="fecha">Cuenta de estudiante</p>
         <h1>Crear mi cuenta</h1>
         <p class="resumen">
-          Complete sus datos con su correo institucional.
+          Complete sus datos con su correo.
         </p>
       </div>
     </section>
@@ -13,7 +13,7 @@
     <div class="columnas formulario-registro">
       <!-- SECCIÓN: FORMULARIO -->
       <article class="panel">
-        <form id="formRegistro" class="formulario" novalidate>
+        <form id="formRegistro" class="formulario" method="post" novalidate>
           <div class="fila-campos">
             <div class="grupo-formulario">
               <label for="nombre">Nombre</label>
@@ -26,7 +26,7 @@
           </div>
 
           <div class="grupo-formulario">
-            <label for="correo">Correo institucional</label>
+            <label for="correo">Correo</label>
             <input type="email" id="correo" name="correo" class="campo" autocomplete="email" placeholder="nombre@ufide.ac.cr" />
           </div>
 

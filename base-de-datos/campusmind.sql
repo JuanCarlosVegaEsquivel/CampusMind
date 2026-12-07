@@ -9,8 +9,11 @@ CREATE TABLE IF NOT EXISTS usuarios (
     correo VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     rol ENUM('estudiante', 'profesional', 'administrador') NOT NULL DEFAULT 'estudiante',
-    carne VARCHAR(20) NULL,
+    -- Se genera solo al crear la cuenta: FI001 estudiantes, PR001 profesionales, AD001 administración
+    carne VARCHAR(20) NULL UNIQUE,
     carrera VARCHAR(80) NULL,
+    -- Opcional, lo elige la persona en Mi perfil: 'él', 'ella' o 'elle'
+    pronombres VARCHAR(10) NULL,
     activo TINYINT(1) NOT NULL DEFAULT 1,
     fecha_desactivacion DATETIME NULL,
     ultimo_ingreso DATETIME NULL,
@@ -208,12 +211,12 @@ SET @dia2 = @dia1 + INTERVAL IF(WEEKDAY(@dia1) = 4, 3, 1) DAY;
 SET @dia3 = @dia2 + INTERVAL IF(WEEKDAY(@dia2) = 4, 3, 1) DAY;
 
 INSERT INTO usuarios (nombre, apellidos, correo, password, rol, carne, carrera, ultimo_ingreso, created_at) VALUES
-('Juan Carlos', 'Vega Esquivel', 'j.vega@campusmind.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'administrador', NULL, NULL, NOW() - INTERVAL 1 HOUR, @lunes - INTERVAL 12 WEEK),
-('Gabriel', 'Duarte Sanchez', 'g.duarte@campusmind.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'profesional', NULL, NULL, NOW() - INTERVAL 2 HOUR, @lunes - INTERVAL 11 WEEK),
-('Juan Diego', 'Rojas Campos', 'j.rojas@campusmind.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'profesional', NULL, NULL, NOW() - INTERVAL 2 DAY, @lunes - INTERVAL 11 WEEK),
-('Edwin', 'Miranda Arroyo', 'edwin.miranda@ufide.ac.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'estudiante', 'FI2301', 'Ingeniería en Sistemas', NOW() - INTERVAL 1 DAY, @lunes - INTERVAL 10 WEEK),
-('Keylin', 'Lacayo Casasola', 'keylin.lacayo@ufide.ac.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'estudiante', 'FI2245', 'Administración de Empresas', NOW() - INTERVAL 3 DAY, @lunes - INTERVAL 10 WEEK),
-('Pablo', 'Duran Hidalgo', 'pablo.duran@ufide.ac.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'estudiante', 'FI2412', 'Ingeniería Industrial', NOW() - INTERVAL 3 HOUR, CURDATE() - INTERVAL 1 DAY);
+('Juan Carlos', 'Vega Esquivel', 'j.vega@campusmind.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'administrador', 'AD001', NULL, NOW() - INTERVAL 1 HOUR, @lunes - INTERVAL 12 WEEK),
+('Gabriel', 'Duarte Sanchez', 'g.duarte@campusmind.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'profesional', 'PR001', NULL, NOW() - INTERVAL 2 HOUR, @lunes - INTERVAL 11 WEEK),
+('Juan Diego', 'Rojas Campos', 'j.rojas@campusmind.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'profesional', 'PR002', NULL, NOW() - INTERVAL 2 DAY, @lunes - INTERVAL 11 WEEK),
+('Edwin', 'Miranda Arroyo', 'edwin.miranda@ufide.ac.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'estudiante', 'FI001', 'Ingeniería en Sistemas', NOW() - INTERVAL 1 DAY, @lunes - INTERVAL 10 WEEK),
+('Keylin', 'Lacayo Casasola', 'keylin.lacayo@ufide.ac.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'estudiante', 'FI002', 'Administración de Empresas', NOW() - INTERVAL 3 DAY, @lunes - INTERVAL 10 WEEK),
+('Pablo', 'Duran Hidalgo', 'pablo.duran@ufide.ac.cr', '$2y$10$OQnzcEhZAt2AT20JDdGZf.jnH6CZ6tgySlChO8oKu2MeHuHSqhPuW', 'estudiante', 'FI003', 'Ingeniería Industrial', NOW() - INTERVAL 3 HOUR, CURDATE() - INTERVAL 1 DAY);
 
 -- Profesional 1 = Gabriel (usuario 2), profesional 2 = Juan Diego (usuario 3)
 INSERT INTO profesionales (usuario_id, area, especialidad, colegiado, modalidad, hora_inicio, hora_fin, almuerzo_inicio, almuerzo_fin, duracion_cita, cupo_semanal) VALUES

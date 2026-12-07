@@ -1,5 +1,14 @@
 <?php
 // Encabezado de las pantallas públicas (inicio, registro, iniciar sesión, etc.)
+
+// Con la sesión iniciada (por ejemplo en Ayuda en crisis) se usa el encabezado
+// del módulo, para que la persona no sienta que salió de su espacio
+if (isset($_SESSION['user_id'])) {
+    $data['publico'] = true;
+    require __DIR__ . '/header.php';
+    return;
+}
+
 $menuPublico = [
     'inicio' => ['texto' => 'Inicio', 'url' => '/pagina/inicio'],
     'ayuda' => ['texto' => 'Ayuda en crisis', 'url' => '/pagina/ayuda'],
@@ -7,7 +16,6 @@ $menuPublico = [
 ];
 
 $pagina = $data['pagina'] ?? '';
-$conSesion = isset($_SESSION['user_id']);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -19,7 +27,7 @@ $conSesion = isset($_SESSION['user_id']);
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/global.css">
     <link rel="stylesheet" href="<?= dirname(BASE_URL) ?>/assets/css/publico.css">
     <?php if (isset($data['css'])): ?>
-    <link rel="stylesheet" href="<?= dirname(BASE_URL) ?>/<?= str_replace(' ', '%20', $data['css']) ?>">
+    <link rel="stylesheet" href="<?= dirname(BASE_URL) ?>/<?= str_replace(' ', '%20', $data['css']) ?>?v=<?= @filemtime('../' . $data['css']) ?>">
     <?php endif; ?>
 </head>
 <body data-pagina="<?= htmlspecialchars($data['titulo'] ?? 'CampusMind') ?>">
@@ -37,13 +45,8 @@ $conSesion = isset($_SESSION['user_id']);
         </nav>
 
         <nav class="menu menu-cuenta" aria-label="Mi cuenta">
-            <?php if ($conSesion): ?>
-            <a href="<?= BASE_URL ?>/auth/espacio" class="menu-item">Ir a mi espacio</a>
-            <a href="<?= BASE_URL ?>/auth/logout" class="menu-item">Cerrar sesión</a>
-            <?php else: ?>
             <a href="<?= BASE_URL ?>/auth/index" class="menu-item <?= $pagina == 'login' ? 'activo' : '' ?>">Iniciar sesión</a>
             <a href="<?= BASE_URL ?>/auth/registro" class="menu-item <?= $pagina == 'registro' ? 'activo' : '' ?>">Registrarse</a>
-            <?php endif; ?>
         </nav>
     </header>
 
@@ -61,5 +64,6 @@ $conSesion = isset($_SESSION['user_id']);
         </div>
     </div>
 
+    <div id="aviso" class="aviso" role="status"></div>
+
     <main class="contenedor">
-        <button type="button" id="btnVolver" class="btn btn-secundario btn-volver d-none"></button>

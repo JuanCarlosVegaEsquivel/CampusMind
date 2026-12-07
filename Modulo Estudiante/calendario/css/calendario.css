@@ -1,0 +1,86 @@
+/* ==================== ESTUDIANTE: CALENDARIO ACADÉMICO ==================== */
+
+/* Cuadrícula del mes */
+.mes {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.mes-dia-semana {
+  padding-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--texto-secundario);
+}
+
+.mes-dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 44px;
+  padding: 5px 0;
+  border-radius: var(--radio);
+  background: var(--fila-alterna);
+  font-size: 13px;
+}
+
+.mes-dia.hoy {
+  background: var(--primario);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.puntos {
+  display: flex;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.punto.examen {
+  background: var(--peligro);
+}
+
+.punto.entrega {
+  background: #c8952c;
+}
+
+.punto.otro {
+  background: var(--texto-secundario);
+}
+
+.mes-dia.hoy .punto {
+  box-shadow: 0 0 0 1px #ffffff;
+}
+
+/* La leyenda usa los mismos puntos de colores */
+.leyenda span.punto {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+}
+
+.leyenda span.punto::before {
+  border-radius: 50%;
+}
+
+.leyenda span.punto.examen::before {
+  background: var(--peligro);
+}
+
+.leyenda span.punto.entrega::before {
+  background: #c8952c;
+}
+
+.leyenda span.punto.otro::before {
+  background: var(--texto-secundario);
+}

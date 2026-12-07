@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('buscarEstudiante').addEventListener('input', (event) => {
-        filtroEstudiantes.texto = event.target.value.trim().toLowerCase();
+        filtroEstudiantes.texto = normalizarTexto(event.target.value);
         mostrarEstudiantes();
     });
 });
@@ -72,7 +72,7 @@ function mostrarEstudiantes() {
         const coincideGrupo = grupo === "todas"
             || (grupo === "atencion" && estudiante.estado === "atencion")
             || (grupo === "sin-cita" && !estudiante.proxima_cita);
-        const coincideTexto = estudiante.estudiante.toLowerCase().includes(texto);
+        const coincideTexto = normalizarTexto(estudiante.estudiante).includes(texto);
         return coincideGrupo && coincideTexto;
     });
 

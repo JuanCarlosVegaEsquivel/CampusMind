@@ -67,7 +67,7 @@
             <span class="nota">solo usted las ve</span>
         </div>
 
-        <form id="formNota" class="formulario" novalidate>
+        <form id="formNota" class="formulario" method="post" novalidate>
             <div class="grupo-formulario">
                 <label for="notaTexto">Nueva nota</label>
                 <textarea

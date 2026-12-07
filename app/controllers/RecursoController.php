@@ -122,6 +122,11 @@ class RecursoController extends Controller {
             return 'El enlace no es válido';
         }
 
+        // Un recurso publicado tiene que traer algo para el estudiante: el contenido o un enlace
+        if($data['publicado'] && empty($data['contenido']) && empty($data['url'])){
+            return 'Para publicarlo, escriba el contenido o agregue un enlace. Si todavía no lo tiene, guárdelo como borrador';
+        }
+
         return null;
     }
 }

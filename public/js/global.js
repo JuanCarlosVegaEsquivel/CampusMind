@@ -25,65 +25,6 @@ if (btnCrisis) {
   });
 }
 
-// ==================== BOTÓN VOLVER ====================
-
-const btnVolver = document.querySelector("#btnVolver");
-const nombrePagina = document.body.dataset.pagina;
-
-const leerHistorial = () => {
-  return JSON.parse(sessionStorage.getItem("historial") || "[]");
-};
-
-const guardarHistorial = (historial) => {
-  sessionStorage.setItem("historial", JSON.stringify(historial));
-};
-
-const mostrarBotonVolver = () => {
-  const historial = leerHistorial();
-
-  while (historial.length > 0 && historial[historial.length - 1].url === location.href) {
-    historial.pop();
-  }
-  guardarHistorial(historial);
-
-  const anterior = historial[historial.length - 1];
-
-  if (anterior) {
-    btnVolver.innerText = `← Volver a ${anterior.nombre}`;
-    btnVolver.classList.remove("d-none");
-  }
-};
-
-btnVolver.addEventListener("click", () => {
-  const historial = leerHistorial();
-  const anterior = historial.pop();
-  guardarHistorial(historial);
-  location.href = anterior.url;
-});
-
-// ==================== ENLACES DE OTRAS PARTES DEL EQUIPO ====================
-
-document.addEventListener("click", (event) => {
-  if (event.target.closest(".otra-parte")) {
-    event.preventDefault();
-    mostrarAviso("Esta pantalla la diseña otra parte del equipo");
-    return;
-  }
-
-  const enlace = event.target.closest("a[href]");
-  if (!enlace || enlace.getAttribute("href") === "#") {
-    return;
-  }
-
-  if (enlace.classList.contains("menu-item")) {
-    guardarHistorial([]);
-  } else {
-    const historial = leerHistorial();
-    historial.push({ nombre: nombrePagina, url: location.href });
-    guardarHistorial(historial);
-  }
-});
-
 // ==================== FUNCIONES DE APOYO ====================
 
 const mostrarMensaje = (idMensaje, texto, tipo) => {
@@ -166,6 +107,11 @@ const escaparHtml = (texto) => {
   const div = document.createElement("div");
   div.innerText = texto ?? "";
   return div.innerHTML;
+};
+
+// Minúsculas y sin tildes, para que "tecnica" encuentre "Técnica" en los buscadores
+const normalizarTexto = (texto) => {
+  return String(texto ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 };
 
 const plural = (cantidad, singular, varios) => {
@@ -319,11 +265,13 @@ function mostrarAlerta(titulo, mensaje, tipo = "info") {
 }
 
 // Pregunta antes de una acción (modal de Bootstrap). Devuelve true si la persona confirma.
-function confirmar({ titulo, texto, boton, peligro = false }) {
+// "cancelar" es el texto del botón para no hacer nada (por ejemplo "No, mantenerla")
+function confirmar({ titulo, texto, boton, peligro = false, cancelar = "Cancelar" }) {
   const modal = document.getElementById("modalConfirmar");
   const btnConfirmar = document.getElementById("btnConfirmar");
   document.getElementById("tituloConfirmar").innerText = titulo;
   document.getElementById("textoConfirmar").innerText = texto;
+  document.getElementById("btnNoConfirmar").innerText = cancelar;
   btnConfirmar.innerText = boton;
   btnConfirmar.className = `btn ${peligro ? "btn-danger" : "btn-primario"}`;
 
@@ -394,6 +342,5 @@ async function loadContadorMenu() {
 
 // ==================== INICIO ====================
 
-mostrarBotonVolver();
 mostrarFechaDeHoy();
 loadContadorMenu();

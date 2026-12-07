@@ -1,0 +1,62 @@
+/* ==================== COMPARTIDO: MI PERFIL ==================== */
+
+.ficha {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ficha .inicial {
+  width: 64px;
+  height: 64px;
+  font-size: 26px;
+}
+
+.ficha h1 {
+  margin-bottom: 4px;
+}
+
+.lista-datos {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.lista-datos dt {
+  color: var(--texto-secundario);
+  font-weight: 400;
+}
+
+.lista-datos dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.permiso {
+  padding: 14px 0;
+  border-top: 1px solid var(--borde-suave);
+  font-size: 14px;
+}
+
+.permiso:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.permiso p {
+  margin-bottom: 8px;
+}
+
+.form-check-input:checked {
+  border-color: var(--primario);
+  background-color: var(--primario);
+}
+
+/* El correo no se puede cambiar desde aquí */
+.campo:disabled {
+  background: var(--fila-alterna);
+  color: var(--texto-secundario);
+  cursor: not-allowed;
+}

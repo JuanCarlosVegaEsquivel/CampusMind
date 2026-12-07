@@ -11,7 +11,17 @@ $menus = [
         'agenda' => ['texto' => 'Agenda de citas', 'url' => '/agenda/index'],
         'seguimiento' => ['texto' => 'Estudiantes en seguimiento', 'url' => '/seguimiento/index'],
     ],
+    'estudiante' => [
+        'panel' => ['texto' => 'Inicio', 'url' => '/estudiante/index'],
+        'checkin' => ['texto' => 'Check-in', 'url' => '/checkin/index'],
+        'tendencias' => ['texto' => 'Mis tendencias', 'url' => '/tendencia/index'],
+        'calendario' => ['texto' => 'Calendario', 'url' => '/calendario/index'],
+        'recursos' => ['texto' => 'Autocuidado', 'url' => '/autocuidado/index'],
+        'citas' => ['texto' => 'Mis citas', 'url' => '/miscitas/index'],
+    ],
 ];
+
+$nombresRol = ['administrador' => 'administración', 'profesional' => 'espacio profesional', 'estudiante' => 'bienestar estudiantil'];
 
 $rol = $_SESSION['user_rol'] ?? '';
 $pagina = $data['pagina'] ?? '';
@@ -25,8 +35,11 @@ $menu = $menus[$rol] ?? [];
     <title><?= htmlspecialchars($data['titulo'] ?? 'CampusMind') ?> - CampusMind</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="<?= BASE_URL ?>/css/global.css">
+    <?php if (!empty($data['publico'])): ?>
+    <link rel="stylesheet" href="<?= dirname(BASE_URL) ?>/assets/css/publico.css">
+    <?php endif; ?>
     <?php if (isset($data['css'])): ?>
-    <link rel="stylesheet" href="<?= dirname(BASE_URL) ?>/<?= str_replace(' ', '%20', $data['css']) ?>">
+    <link rel="stylesheet" href="<?= dirname(BASE_URL) ?>/<?= str_replace(' ', '%20', $data['css']) ?>?v=<?= @filemtime('../' . $data['css']) ?>">
     <?php endif; ?>
 </head>
 <body data-pagina="<?= htmlspecialchars($data['titulo'] ?? 'CampusMind') ?>">
@@ -35,7 +48,7 @@ $menu = $menus[$rol] ?? [];
     <header class="encabezado">
         <div class="marca">
             <span class="marca-nombre">CampusMind</span>
-            <span class="marca-rol"><?= $rol == 'administrador' ? 'administración' : 'espacio profesional' ?></span>
+            <span class="marca-rol"><?= $nombresRol[$rol] ?? '' ?></span>
         </div>
 
         <nav class="menu" aria-label="Módulo">
@@ -50,16 +63,14 @@ $menu = $menus[$rol] ?? [];
         </nav>
 
         <nav class="menu menu-cuenta" aria-label="Mi cuenta">
-            <a href="#" class="menu-item otra-parte">Mi perfil</a>
+            <a href="<?= BASE_URL ?>/perfil/index" class="menu-item <?= $pagina == 'perfil' ? 'activo' : '' ?>">Mi perfil</a>
             <a href="<?= BASE_URL ?>/cuenta/index" class="menu-item <?= $pagina == 'cuenta' ? 'activo' : '' ?>">Cambiar contraseña</a>
             <a href="<?= BASE_URL ?>/auth/logout" class="menu-item">Cerrar sesión</a>
         </nav>
     </header>
 
-    <!-- BARRA SUPERIOR: BÚSQUEDA, AYUDA EN CRISIS Y PERSONA -->
+    <!-- BARRA SUPERIOR: AYUDA EN CRISIS Y PERSONA -->
     <div class="barra-superior">
-        <input type="search" class="buscar" placeholder="<?= $rol == 'profesional' ? 'Buscar estudiante o cita' : 'Buscar en la plataforma' ?>" aria-label="Buscar">
-
         <button type="button" id="btnCrisis" class="btn-crisis" aria-expanded="false" aria-controls="panelCrisis">
             Ayuda en crisis
         </button>
@@ -75,8 +86,9 @@ $menu = $menus[$rol] ?? [];
 
         <div id="panelCrisis" class="panel-crisis d-none">
             <h2>Atención inmediata</h2>
-            <p>Si alguien está en riesgo inmediato, llame al <strong>911</strong>.</p>
-            <p>Aquí irán las líneas de apoyo y el protocolo de la universidad.</p>
+            <p>Si hay riesgo inmediato, llame al <strong>911</strong>.</p>
+            <p>Apoyo psicológico: línea <strong>1322</strong>.</p>
+            <p><a href="<?= BASE_URL ?>/pagina/ayuda" class="enlace">Ver todas las líneas de apoyo</a></p>
         </div>
     </div>
     <?php endif; ?>
@@ -84,4 +96,6 @@ $menu = $menus[$rol] ?? [];
     <div id="aviso" class="aviso" role="status"></div>
 
     <main class="contenedor">
-        <button type="button" id="btnVolver" class="btn btn-secundario btn-volver d-none"></button>
+        <?php if (isset($data['volver'])): ?>
+        <a href="<?= BASE_URL . $data['volver']['url'] ?>" class="btn btn-secundario btn-volver">← Volver a <?= $data['volver']['texto'] ?></a>
+        <?php endif; ?>

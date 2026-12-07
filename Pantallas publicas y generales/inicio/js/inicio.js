@@ -28,15 +28,15 @@ const funciones = [
 ];
 
 const pasos = [
-  { titulo: "Cree su cuenta", texto: "Use su correo institucional y una contraseña segura." },
+  { titulo: "Cree su cuenta", texto: "Use su correo y una contraseña segura." },
   { titulo: "Registre cómo se siente", texto: "Un check-in rápido cada día basta para ver patrones." },
   { titulo: "Reciba apoyo a tiempo", texto: "Consulte recursos o agende una cita antes de que el estrés se acumule." },
 ];
 
-const roles = [
-  { titulo: "Estudiante", texto: "Registra su ánimo, organiza su calendario, consulta recursos y solicita citas." },
-  { titulo: "Profesional", texto: "Psicología u orientación: gestiona su agenda y da seguimiento a quien lo autoriza." },
-  { titulo: "Administrador", texto: "Gestiona usuarios, profesionales y recursos, y consulta estadísticas anónimas." },
+const privacidad = [
+  "Sus check-ins y sus notas solo los ve usted.",
+  "Usted decide qué profesional puede ver su ánimo y su calendario, y puede quitar el permiso cuando quiera.",
+  "Las estadísticas de la universidad son anónimas: nadie ve sus datos uno por uno.",
 ];
 
 const mostrarFunciones = () => {
@@ -58,13 +58,12 @@ const mostrarPasos = () => {
   });
 };
 
-const mostrarRoles = () => {
-  const lista = document.querySelector("#listaRoles");
-  roles.forEach(({ titulo, texto }) => {
-    const rol = document.createElement("div");
-    rol.className = "rol-item";
-    rol.innerHTML = `<strong>${titulo}</strong>${texto}`;
-    lista.append(rol);
+const mostrarPrivacidad = () => {
+  const lista = document.querySelector("#listaPrivacidad");
+  privacidad.forEach((texto) => {
+    const item = document.createElement("li");
+    item.innerText = texto;
+    lista.append(item);
   });
 };
 
@@ -72,4 +71,4 @@ const mostrarRoles = () => {
 
 mostrarFunciones();
 mostrarPasos();
-mostrarRoles();
+mostrarPrivacidad();

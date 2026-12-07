@@ -4,16 +4,16 @@
       <div class="saludo">
         <p class="fecha">Mi cuenta</p>
         <h1>Iniciar sesión</h1>
-        <p class="resumen">Entre con su correo institucional para continuar a su espacio.</p>
+        <p class="resumen">Entre con su correo para continuar a su espacio.</p>
       </div>
     </section>
 
     <div class="columnas formulario-lado">
       <!-- SECCIÓN: FORMULARIO -->
       <article class="panel">
-        <form id="formLogin" class="formulario" novalidate>
+        <form id="formLogin" class="formulario" method="post" novalidate>
           <div class="grupo-formulario">
-            <label for="correo">Correo institucional</label>
+            <label for="correo">Correo</label>
             <input type="email" id="correo" name="correo" class="campo" autocomplete="username" placeholder="nombre@ufide.ac.cr" />
           </div>
 

@@ -1,0 +1,7 @@
+# El navegador siempre revisa si los archivos .js y .css cambiaron antes de usar los que tiene guardados.
+# Sin esto puede seguir usando una versión vieja de un script después de actualizarlo.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|css)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

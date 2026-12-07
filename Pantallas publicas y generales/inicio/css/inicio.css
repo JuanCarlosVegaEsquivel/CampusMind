@@ -43,18 +43,3 @@
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
 }
 
-.rol-item {
-  padding: 12px 0;
-  border-top: 1px solid var(--borde-suave);
-  font-size: 14px;
-}
-
-.rol-item:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.rol-item strong {
-  display: block;
-  margin-bottom: 2px;
-}

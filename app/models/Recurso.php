@@ -77,4 +77,34 @@ class Recurso {
         $result = $this->db->query($query);
         return $result->fetch_assoc();
     }
+
+    // ==================== ESTUDIANTE ====================
+
+    // Recursos publicados, con la marca de si el estudiante lo tiene en favoritos
+    public function getPublicados($estudianteId) {
+        $query = "SELECT r.id, r.titulo, r.descripcion, r.formato, r.duracion, r.consultas, r.created_at,
+                         r.categoria_id, c.nombre AS categoria,
+                         EXISTS (SELECT 1 FROM favoritos f WHERE f.recurso_id = r.id AND f.usuario_id = ?) AS favorito
+                  FROM recursos r
+                  JOIN categorias c ON c.id = r.categoria_id
+                  WHERE r.publicado = 1
+                  ORDER BY r.consultas DESC, r.id";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("i", $estudianteId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $recursos = [];
+        while ($row = $result->fetch_assoc()) {
+            $recursos[] = $row;
+        }
+        return $recursos;
+    }
+
+    // Cada vez que un estudiante abre el detalle se cuenta una consulta
+    public function sumarConsulta($id) {
+        $query = "UPDATE recursos SET consultas = consultas + 1 WHERE id = ?";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("i", $id);
+        return $stmt->execute();
+    }
 }

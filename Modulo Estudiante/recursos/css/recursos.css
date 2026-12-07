@@ -1,0 +1,38 @@
+/* ==================== ESTUDIANTE: RECURSOS DE AUTOCUIDADO ==================== */
+
+.encabezado-seccion {
+  margin-bottom: 0;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tarjeta-recurso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tarjeta-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tarjeta-recurso h2 {
+  font-size: 18px;
+}
+
+.tarjeta-recurso p {
+  flex: 1;
+  font-size: 14px;
+  color: var(--texto-secundario);
+}
+
+.tarjeta-pie {
+  margin-top: 6px;
+}

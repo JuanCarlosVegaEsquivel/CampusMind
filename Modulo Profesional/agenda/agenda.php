@@ -80,7 +80,7 @@
             <button type="button" class="btn-close" id="closeBloqueoModal" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-        <form id="bloqueoForm" class="formulario">
+        <form id="bloqueoForm" class="formulario" method="post">
             <div class="grupo-formulario">
                 <label for="bloqueoFecha">Fecha</label>
                 <input type="date" id="bloqueoFecha" name="fecha" class="campo" required>
@@ -116,7 +116,7 @@
             <button type="button" class="btn-close" id="closeHorarioModal" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
         <div class="modal-body">
-        <form id="horarioForm" class="formulario">
+        <form id="horarioForm" class="formulario" method="post">
             <div class="fila-campos">
                 <div class="grupo-formulario">
                     <label for="horaInicio">Entrada</label>
@@ -153,6 +153,43 @@
             </div>
             <button type="submit" class="btn btn-primario" id="btnGuardarHorario">Guardar horario</button>
         </form>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Modal de una cita de la agenda: ver al estudiante, cambiarle la hora o cancelarla -->
+<div class="modal fade" id="gestionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title fs-5" id="gestionTitulo">Cita</h3>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+            <p class="mb-1" id="gestionCuando"></p>
+            <p class="td-sub mb-2" id="gestionDetalle"></p>
+            <a href="#" class="enlace" id="gestionVerEstudiante">Ver al estudiante</a>
+            <p class="td-gris mt-3 mb-0 d-none" id="gestionAviso"></p>
+
+            <form id="moverForm" class="formulario mt-3 d-none" method="post">
+                <h4 class="fs-6 mb-2">Cambiar la hora</h4>
+                <div class="fila-campos">
+                    <div class="grupo-formulario">
+                        <label for="moverFecha">Fecha</label>
+                        <input type="date" id="moverFecha" name="fecha" class="campo" required>
+                    </div>
+                    <div class="grupo-formulario">
+                        <label for="moverHora">Hora</label>
+                        <input type="time" id="moverHora" name="hora" class="campo" step="900" required>
+                    </div>
+                </div>
+                <span class="ayuda" id="moverAyuda">La cita queda confirmada a la nueva hora y el estudiante la ve en Mis citas.</span>
+                <div class="acciones">
+                    <button type="submit" class="btn btn-primario" id="btnMoverCita">Guardar nueva hora</button>
+                    <button type="button" class="btn btn-outline-danger" id="btnCancelarCita">Cancelar la cita</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

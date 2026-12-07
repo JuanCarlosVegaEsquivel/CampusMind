@@ -37,7 +37,7 @@
       <div class="rejilla-tarjetas" id="listaFunciones"></div>
     </section>
 
-    <!-- SECCIÓN: CÓMO FUNCIONA Y ROLES -->
+    <!-- SECCIÓN: CÓMO FUNCIONA Y PRIVACIDAD -->
     <div class="columnas columnas-inicio">
       <article class="panel">
         <div class="panel-titulo">
@@ -49,11 +49,11 @@
 
       <article class="panel">
         <div class="panel-titulo">
-          <h2>Una plataforma, tres roles</h2>
+          <h2>Su información es suya</h2>
         </div>
-        <div id="listaRoles"></div>
+        <ul class="requisitos puntos" id="listaPrivacidad"></ul>
         <p class="privado">
-          El profesional solo ve lo que cada estudiante decide compartir con él.
+          <a href="<?= BASE_URL ?>/pagina/privacidad" class="enlace">Leer la política de privacidad</a>
         </p>
       </article>
     </div>

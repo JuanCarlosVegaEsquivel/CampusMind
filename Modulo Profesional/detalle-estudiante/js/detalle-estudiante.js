@@ -94,6 +94,13 @@ async function loadDetalle() {
 function mostrarFicha(seguimiento, resumen) {
     document.getElementById('fichaInicial').innerText = seguimiento.estudiante.charAt(0);
     document.getElementById('fichaNombre').innerText = seguimiento.estudiante;
+    // Los pronombres que el estudiante eligió en Mi perfil (si los indicó)
+    if (seguimiento.pronombres) {
+        const pronombres = document.createElement('small');
+        pronombres.className = 'fs-6 fw-normal text-body-secondary ms-2';
+        pronombres.innerText = `(${seguimiento.pronombres})`;
+        document.getElementById('fichaNombre').appendChild(pronombres);
+    }
 
     // Lo que el estudiante le comparte y lo que no
     let permisos = '<span class="td-gris">Le comparte:</span> ';

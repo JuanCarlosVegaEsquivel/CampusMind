@@ -91,7 +91,7 @@ function mostrarSemana(datos) {
         elemento.innerHTML = `
             <span class="dia-nombre">${formatoFecha(dia.fecha, { weekday: 'short' })}</span>
             <span class="dia-numero">${crearFecha(dia.fecha).getDate()}</span>
-            <span class="dia-carga">${plural(dia.citas, 'cita', 'citas')}</span>
+            <span class="dia-carga">${plural(dia.citas, 'sesión', 'sesiones')}</span>
             ${enParciales ? '<span class="dia-marca">parciales</span>' : ''}
         `;
         semana.appendChild(elemento);

@@ -1,0 +1,13 @@
+/* ==================== ESTUDIANTE: MIS CITAS ==================== */
+
+.lista-citas {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cita-motivo {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-style: italic;
+}

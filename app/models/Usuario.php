@@ -25,7 +25,7 @@ class Usuario {
     }
 
     public function getById($id) {
-        $query = "SELECT id, nombre, apellidos, correo, rol, carne, carrera, activo, ultimo_ingreso, created_at
+        $query = "SELECT id, nombre, apellidos, correo, rol, carne, carrera, pronombres, activo, ultimo_ingreso, created_at
                   FROM usuarios WHERE id = ?";
         $stmt = $this->db->prepare($query);
         $stmt->bind_param("i", $id);
@@ -54,11 +54,26 @@ class Usuario {
         return $row ? $row['password'] : null;
     }
 
+    // El siguiente carné libre según el rol: FI001, FI002... (estudiantes), PR001... (profesionales), AD001... (administración)
+    public function siguienteCarne($rol) {
+        $prefijos = ['estudiante' => 'FI', 'profesional' => 'PR', 'administrador' => 'AD'];
+        $prefijo = $prefijos[$rol];
+        $query = "SELECT COALESCE(MAX(CAST(SUBSTRING(carne, 3) AS UNSIGNED)), 0) + 1 AS siguiente
+                  FROM usuarios WHERE carne LIKE CONCAT(?, '%')";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("s", $prefijo);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        return sprintf('%s%03d', $prefijo, $result->fetch_assoc()['siguiente']);
+    }
+
+    // El carné no se recibe: se genera aquí y no se puede cambiar después
     public function create($data) {
         $query = "INSERT INTO usuarios (nombre, apellidos, correo, password, rol, carne, carrera) VALUES (?, ?, ?, ?, ?, ?, ?)";
         $stmt = $this->db->prepare($query);
         $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
-        $stmt->bind_param("sssssss", $data['nombre'], $data['apellidos'], $data['correo'], $hashedPassword, $data['rol'], $data['carne'], $data['carrera']);
+        $carne = $this->siguienteCarne($data['rol']);
+        $stmt->bind_param("sssssss", $data['nombre'], $data['apellidos'], $data['correo'], $hashedPassword, $data['rol'], $carne, $data['carrera']);
 
         if($stmt->execute()) {
             return $this->db->insert_id;
@@ -69,14 +84,14 @@ class Usuario {
 
     public function update($id, $data) {
         if (!empty($data['password'])) {
-            $query = "UPDATE usuarios SET nombre = ?, apellidos = ?, correo = ?, carne = ?, carrera = ?, password = ? WHERE id = ?";
+            $query = "UPDATE usuarios SET nombre = ?, apellidos = ?, correo = ?, carrera = ?, password = ? WHERE id = ?";
             $stmt = $this->db->prepare($query);
             $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
-            $stmt->bind_param("ssssssi", $data['nombre'], $data['apellidos'], $data['correo'], $data['carne'], $data['carrera'], $hashedPassword, $id);
+            $stmt->bind_param("sssssi", $data['nombre'], $data['apellidos'], $data['correo'], $data['carrera'], $hashedPassword, $id);
         } else {
-            $query = "UPDATE usuarios SET nombre = ?, apellidos = ?, correo = ?, carne = ?, carrera = ? WHERE id = ?";
+            $query = "UPDATE usuarios SET nombre = ?, apellidos = ?, correo = ?, carrera = ? WHERE id = ?";
             $stmt = $this->db->prepare($query);
-            $stmt->bind_param("sssssi", $data['nombre'], $data['apellidos'], $data['correo'], $data['carne'], $data['carrera'], $id);
+            $stmt->bind_param("ssssi", $data['nombre'], $data['apellidos'], $data['correo'], $data['carrera'], $id);
         }
         return $stmt->execute();
     }
@@ -127,5 +142,13 @@ class Usuario {
             }
         }
         return $usuarios;
+    }
+
+    // Datos que cada persona puede cambiar desde Mi perfil (el correo, el rol y el carné no se cambian aquí)
+    public function updatePerfil($id, $data) {
+        $query = "UPDATE usuarios SET nombre = ?, apellidos = ?, carrera = ?, pronombres = ? WHERE id = ?";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("ssssi", $data['nombre'], $data['apellidos'], $data['carrera'], $data['pronombres'], $id);
+        return $stmt->execute();
     }
 }

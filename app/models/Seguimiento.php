@@ -41,7 +41,7 @@ class Seguimiento {
     }
 
     public function getById($id) {
-        $query = "SELECT s.*, {$this->nombreEstudiante} AS estudiante, u.carrera
+        $query = "SELECT s.*, {$this->nombreEstudiante} AS estudiante, u.carrera, u.pronombres
                   FROM seguimientos s
                   JOIN usuarios u ON u.id = s.estudiante_id
                   WHERE s.id = ?";
@@ -92,5 +92,35 @@ class Seguimiento {
             $seguimientos[] = $row;
         }
         return $seguimientos;
+    }
+
+    // ==================== ESTUDIANTE ====================
+
+    // Profesionales que acompañan al estudiante y lo que les comparte
+    public function getByEstudiante($estudianteId) {
+        $query = "SELECT s.id, s.profesional_id, s.comparte_animo, s.comparte_calendario, s.created_at,
+                         CONCAT(u.nombre, ' ', u.apellidos) AS profesional, p.especialidad
+                  FROM seguimientos s
+                  JOIN profesionales p ON p.id = s.profesional_id
+                  JOIN usuarios u ON u.id = p.usuario_id
+                  WHERE s.estudiante_id = ? AND s.estado <> 'cerrado'
+                  ORDER BY s.created_at";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("i", $estudianteId);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $seguimientos = [];
+        while ($row = $result->fetch_assoc()) {
+            $seguimientos[] = $row;
+        }
+        return $seguimientos;
+    }
+
+    // El estudiante decide si le comparte su ánimo y su calendario a ese profesional
+    public function updatePermisos($id, $animo, $calendario) {
+        $query = "UPDATE seguimientos SET comparte_animo = ?, comparte_calendario = ? WHERE id = ?";
+        $stmt = $this->db->prepare($query);
+        $stmt->bind_param("iii", $animo, $calendario, $id);
+        return $stmt->execute();
     }
 }
