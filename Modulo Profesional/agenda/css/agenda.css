@@ -183,3 +183,21 @@
 .horario span {
   color: var(--texto-secundario);
 }
+
+/* Horarios bloqueados por el profesional */
+.bloque.bloqueado {
+  border: 1px solid var(--borde);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--superficie-gris),
+    var(--superficie-gris) 6px,
+    var(--superficie) 6px,
+    var(--superficie) 12px
+  );
+  color: var(--texto-secundario);
+}
+
+.leyenda-estados .bloqueado {
+  border: 1px solid var(--borde);
+  background: repeating-linear-gradient(-45deg, var(--superficie-gris), var(--superficie-gris) 2px, var(--superficie) 2px, var(--superficie) 4px);
+}

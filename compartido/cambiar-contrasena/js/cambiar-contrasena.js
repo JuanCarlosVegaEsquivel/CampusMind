@@ -1,126 +1,124 @@
 // ==================== COMPARTIDA: CAMBIAR CONTRASEÑA ====================
 
-// ==================== MÓDULO QUE SE MUESTRA ====================
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('cambiar-contrasena.js loaded!');
 
-const modulos = {
-  profesional: {
-    rol: "espacio profesional",
-    inicial: "V",
-    nombre: "Valeria Solano",
-    cargo: "Psicóloga",
-    buscar: "Buscar estudiante o cita",
-  },
-  admin: {
-    rol: "administración",
-    inicial: "C",
-    nombre: "Carolina Jiménez",
-    cargo: "Administradora",
-    buscar: "Buscar en la plataforma",
-  },
-};
+    const formContrasena = document.getElementById('formContrasena');
+    const claveActual = document.getElementById('claveActual');
+    const claveNueva = document.getElementById('claveNueva');
+    const claveConfirmar = document.getElementById('claveConfirmar');
 
-const mostrarModulo = () => {
-  const parametros = new URLSearchParams(location.search);
-  const esAdmin = parametros.get("rol") === "admin";
-  const { rol, inicial, nombre, cargo, buscar } = esAdmin ? modulos.admin : modulos.profesional;
+    [claveActual, claveNueva, claveConfirmar].forEach((campo) => {
+        campo.addEventListener('input', () => {
+            campo.classList.remove('con-error');
+            mostrarMensaje('#mensajeContrasena', '', '');
+            revisarRequisitos();
+        });
+    });
 
-  document.querySelector("#menuProfesional").classList.toggle("d-none", esAdmin);
-  document.querySelector("#menuAdmin").classList.toggle("d-none", !esAdmin);
+    document.querySelectorAll('.btn-mostrar').forEach((boton) => {
+        boton.addEventListener('click', () => {
+            const campo = document.getElementById(boton.dataset.campo);
+            const estaOculta = campo.type === 'password';
+            campo.type = estaOculta ? 'text' : 'password';
+            boton.innerText = estaOculta ? 'Ocultar' : 'Mostrar';
+        });
+    });
 
-  document.querySelector("#marcaRol").innerText = rol;
-  document.querySelector("#personaInicial").innerText = inicial;
-  document.querySelector("#personaNombre").innerText = nombre;
-  document.querySelector("#personaRol").innerText = cargo;
-  document.querySelector("#buscarGeneral").placeholder = buscar;
-};
+    formContrasena.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        limpiarErrores(formContrasena);
+        const cumple = revisarRequisitos();
 
-// ==================== FORMULARIO ====================
+        // Primero se revisa en el navegador; el servidor vuelve a validar todo
+        if (claveActual.value === '') {
+            claveActual.classList.add('con-error');
+            mostrarMensaje('#mensajeContrasena', 'Escriba su contraseña actual.', 'error');
+            return;
+        }
 
-const formContrasena = document.querySelector("#formContrasena");
-const claveActual = document.querySelector("#claveActual");
-const claveNueva = document.querySelector("#claveNueva");
-const claveConfirmar = document.querySelector("#claveConfirmar");
+        if (!cumple.largo || !cumple.mayuscula || !cumple.numero) {
+            claveNueva.classList.add('con-error');
+            mostrarMensaje('#mensajeContrasena', 'La contraseña nueva no cumple todos los requisitos.', 'error');
+            return;
+        }
 
-const revisarRequisitos = () => {
-  const nueva = claveNueva.value;
-  const cumple = {
-    largo: nueva.length >= 8,
-    mayuscula: /[A-ZÁÉÍÓÚÑ]/.test(nueva),
-    numero: /\d/.test(nueva),
-    distinta: nueva !== "" && nueva !== claveActual.value,
-    iguales: nueva !== "" && nueva === claveConfirmar.value,
-  };
+        if (!cumple.distinta) {
+            claveNueva.classList.add('con-error');
+            mostrarMensaje('#mensajeContrasena', 'Debe ser distinta de la actual.', 'error');
+            return;
+        }
 
-  document.querySelectorAll("[data-requisito]").forEach((item) => {
-    item.classList.toggle("cumple", cumple[item.dataset.requisito]);
-  });
+        if (!cumple.iguales) {
+            claveConfirmar.classList.add('con-error');
+            mostrarMensaje('#mensajeContrasena', 'Las contraseñas no coinciden.', 'error');
+            return;
+        }
 
-  return cumple;
-};
+        const data = {
+            actual: claveActual.value,
+            nueva: claveNueva.value,
+            confirmar: claveConfirmar.value
+        };
 
-[claveActual, claveNueva, claveConfirmar].forEach((campo) => {
-  campo.addEventListener("input", () => {
-    campo.classList.remove("con-error");
-    mostrarMensaje("#mensajeContrasena", "", "");
-    revisarRequisitos();
-  });
+        const btnSave = document.getElementById('btnSave');
+        const originalText = btnSave.textContent;
+        botonCargando(btnSave, true, 'Guardando...');
+
+        try {
+
+            const response = await fetch(`${BASE_URL}/cuenta/apiPassword`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            const result =  await response.json();
+
+            if(result.success) {
+                formContrasena.reset();
+                mostrarAlerta('Éxito', result.message, 'success');
+            } else {
+                mostrarAlerta('Error', result.message, 'error');
+            }
+
+        } catch (error) {
+            mostrarAlerta('Error', 'Ocurrió un error en la solicitud', 'error');
+        } finally {
+            botonCargando(btnSave, false, originalText);
+        }
+    });
+
+    formContrasena.addEventListener('reset', () => {
+        limpiarErrores(formContrasena);
+        mostrarMensaje('#mensajeContrasena', '', '');
+
+        document.querySelectorAll('.btn-mostrar').forEach((boton) => {
+            document.getElementById(boton.dataset.campo).type = 'password';
+            boton.innerText = 'Mostrar';
+        });
+
+        setTimeout(revisarRequisitos);
+    });
 });
 
-document.querySelectorAll(".btn-mostrar").forEach((boton) => {
-  boton.addEventListener("click", () => {
-    const campo = document.querySelector(`#${boton.dataset.campo}`);
-    const estaOculta = campo.type === "password";
-    campo.type = estaOculta ? "text" : "password";
-    boton.innerText = estaOculta ? "Ocultar" : "Mostrar";
-  });
-});
+function revisarRequisitos() {
+    const actual = document.getElementById('claveActual').value;
+    const nueva = document.getElementById('claveNueva').value;
+    const confirmar = document.getElementById('claveConfirmar').value;
 
-formContrasena.addEventListener("submit", (event) => {
-  event.preventDefault();
-  limpiarErrores(formContrasena);
-  const cumple = revisarRequisitos();
+    const cumple = {
+        largo: nueva.length >= 8,
+        mayuscula: /[A-ZÁÉÍÓÚÑ]/.test(nueva),
+        numero: /\d/.test(nueva),
+        distinta: nueva !== '' && nueva !== actual,
+        iguales: nueva !== '' && nueva === confirmar,
+    };
 
-  if (claveActual.value === "") {
-    claveActual.classList.add("con-error");
-    mostrarMensaje("#mensajeContrasena", "Escriba su contraseña actual.", "error");
-    return;
-  }
+    document.querySelectorAll('[data-requisito]').forEach((item) => {
+        item.classList.toggle('cumple', cumple[item.dataset.requisito]);
+    });
 
-  if (!cumple.largo || !cumple.mayuscula || !cumple.numero) {
-    claveNueva.classList.add("con-error");
-    mostrarMensaje("#mensajeContrasena", "La contraseña nueva no cumple todos los requisitos.", "error");
-    return;
-  }
-
-  if (!cumple.distinta) {
-    claveNueva.classList.add("con-error");
-    mostrarMensaje("#mensajeContrasena", "Debe ser distinta de la actual.", "error");
-    return;
-  }
-
-  if (!cumple.iguales) {
-    claveConfirmar.classList.add("con-error");
-    mostrarMensaje("#mensajeContrasena", "Las contraseñas no coinciden.", "error");
-    return;
-  }
-
-  event.target.reset();
-  revisarRequisitos();
-  mostrarMensaje("#mensajeContrasena", "Contraseña actualizada.", "exito");
-});
-
-formContrasena.addEventListener("reset", () => {
-  limpiarErrores(formContrasena);
-  mostrarMensaje("#mensajeContrasena", "", "");
-
-  document.querySelectorAll(".btn-mostrar").forEach((boton) => {
-    document.querySelector(`#${boton.dataset.campo}`).type = "password";
-    boton.innerText = "Mostrar";
-  });
-
-  setTimeout(revisarRequisitos);
-});
-
-// ==================== INICIO ====================
-
-mostrarModulo();
+    return cumple;
+}

@@ -1,177 +1,197 @@
 // ==================== ADMINISTRADOR: RECURSOS DE AUTOCUIDADO ====================
 
-const categorias = {
-  respiracion: "Respiración",
-  estres: "Manejo del estrés",
-  sueno: "Sueño",
-  tiempo: "Organización del tiempo",
+const formatos = {
+    articulo: "Artículo",
+    audio: "Audio",
+    video: "Video",
+    ejercicio: "Ejercicio guiado",
 };
 
-const recursos = [
-  {
-    titulo: "Respiración 4-7-8",
-    descripcion: "Para calmarse en menos de dos minutos",
-    categoria: "respiracion",
-    formato: "Ejercicio guiado",
-    duracion: 2,
-    consultas: 412,
-    publicado: true,
-  },
-  {
-    titulo: "Higiene del sueño en época de exámenes",
-    descripcion: "Hábitos para dormir mejor sin dejar de estudiar",
-    categoria: "sueno",
-    formato: "Artículo",
-    duracion: 6,
-    consultas: 318,
-    publicado: true,
-  },
-  {
-    titulo: "Técnica Pomodoro",
-    descripcion: "Bloques de estudio de 25 minutos",
-    categoria: "tiempo",
-    formato: "Artículo",
-    duracion: 4,
-    consultas: 276,
-    publicado: true,
-  },
-  {
-    titulo: "Ansiedad antes de un examen",
-    descripcion: "Qué hacer la noche anterior y el mismo día",
-    categoria: "estres",
-    formato: "Audio",
-    duracion: 8,
-    consultas: 241,
-    publicado: true,
-  },
-  {
-    titulo: "Pausas activas de 5 minutos",
-    descripcion: "Estiramientos entre clases",
-    categoria: "estres",
-    formato: "Video",
-    duracion: 5,
-    consultas: 150,
-    publicado: true,
-  },
-  {
-    titulo: "Planificar la semana de parciales",
-    descripcion: "Plantilla para repartir el estudio",
-    categoria: "tiempo",
-    formato: "Ejercicio guiado",
-    duracion: 10,
-    consultas: 0,
-    publicado: false,
-  },
-];
+let recursos = [];
+const filtroRecursos = { categoria: "todas" };
 
-let totalRecursos = 42;
-const filtroRecursos = { grupo: "todas" };
+document.addEventListener('DOMContentLoaded', async () => {
+    console.log('recursos.js loaded!');
 
-// ==================== LISTADO DE RECURSOS ====================
+    await loadCategorias();
+    loadRecursos();
 
-const mostrarRecursos = () => {
-  const bodyRecursos = document.querySelector("#recursosBody");
-  bodyRecursos.innerHTML = "";
+    const formRecurso = document.getElementById('formRecurso');
 
-  const visibles = recursos.filter((recurso) => {
-    return filtroRecursos.grupo === "todas" || recurso.categoria === filtroRecursos.grupo;
-  });
+    formRecurso.addEventListener('submit', async (e) => {
+        e.preventDefault();
 
-  visibles.forEach((recurso) => {
-    const { titulo, descripcion, categoria, formato, duracion, consultas, publicado } = recurso;
-    const textoDuracion = duracion ? ` · ${duracion} min` : "";
+        const id = document.getElementById('recursoId').value;
+        const data = {
+            titulo: document.getElementById('recursoTitulo').value,
+            categoria_id: document.getElementById('recursoCategoria').value,
+            formato: document.getElementById('recursoFormato').value,
+            duracion: document.getElementById('recursoDuracion').value,
+            descripcion: document.getElementById('recursoDescripcion').value,
+            contenido: document.getElementById('recursoContenido').value,
+            url: document.getElementById('recursoUrl').value,
+            publicado: document.getElementById('recursoPublicar').checked
+        };
 
-    let row = document.createElement("tr");
-    row.innerHTML = `<td><span class="td-nombre"></span><br /><span class="td-sub"></span></td>
-                     <td>${categorias[categoria]}<br /><span class="td-sub">${formato}${textoDuracion}</span></td>
-                     <td class="${consultas ? "" : "td-gris"}">${consultas || "—"}</td>
-                     <td><span class="estado ${publicado ? "activa" : "pendiente"}">${publicado ? "Publicado" : "Borrador"}</span></td>
-                     <td class="celda-acciones"><button type="button" class="btn-texto sin-datos">Editar</button></td>`;
-    row.querySelector(".td-nombre").innerText = titulo;
-    row.querySelector(".td-sub").innerText = descripcion;
-    bodyRecursos.append(row);
-  });
+        const url = id ? `${BASE_URL}/recurso/apiUpdate/${id}` : `${BASE_URL}/recurso/apiStore`;
 
-  document.querySelector("#recursosVacio").classList.toggle("d-none", visibles.length > 0);
-  document.querySelector("#recursosConteo").innerText = textoConteo(
-    visibles.length,
-    totalRecursos,
-    "recursos",
-    filtroRecursos.grupo !== "todas",
-  );
-};
+        const btnSave = document.getElementById('btnSave');
+        const originalText = btnSave.textContent;
+        botonCargando(btnSave, true, 'Guardando...');
 
-configurarFiltros("#filtrosRecursos", (filtro) => {
-  filtroRecursos.grupo = filtro;
-  mostrarRecursos();
+        try {
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            const result =  await response.json();
+
+            if(result.success) {
+                formRecurso.reset();
+                mostrarAlerta('Éxito', result.message, 'success');
+                loadRecursos();
+            } else {
+                mostrarAlerta('Error', result.message, 'error');
+            }
+
+        } catch (error) {
+            mostrarAlerta('Error', 'Ocurrió un error en la solicitud', 'error');
+        } finally {
+            botonCargando(btnSave, false, originalText);
+        }
+
+    });
+
+    // Al limpiar, el formulario vuelve a ser para un recurso nuevo
+    formRecurso.addEventListener('reset', () => {
+        document.getElementById('recursoId').value = "";
+        document.getElementById('formTitle').textContent = 'Nuevo recurso';
+        document.getElementById('btnLimpiar').textContent = 'Limpiar';
+    });
 });
 
-// ==================== FORMULARIO NUEVO RECURSO ====================
+async function loadCategorias() {
+    try {
+        const response = await fetch(`${BASE_URL}/recurso/apiCategorias`);
+        const categorias = await response.json();
 
-const formRecurso = document.querySelector("#formRecurso");
+        const filtros = document.getElementById('filtrosRecursos');
+        const select = document.getElementById('recursoCategoria');
 
-formRecurso.addEventListener("submit", (event) => {
-  event.preventDefault();
-  limpiarErrores(formRecurso);
+        categorias.forEach(categoria => {
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'btn-filtro';
+            boton.dataset.filtro = categoria.id;
+            boton.innerText = categoria.nombre;
+            filtros.appendChild(boton);
 
-  const form = event.target;
-  const data = new FormData(form);
-  const object = Object.fromEntries(data);
+            const opcion = document.createElement('option');
+            opcion.value = categoria.id;
+            opcion.innerText = categoria.nombre;
+            select.appendChild(opcion);
+        });
 
-  const titulo = object.titulo.trim();
-  const duracion = Number(object.duracion);
+        configurarFiltros("#filtrosRecursos", (filtro) => {
+            filtroRecursos.categoria = filtro;
+            mostrarRecursos();
+        });
+    } catch (error) {
+        mostrarAlerta('Error', 'No se lograron cargar las categorías', 'error');
+    }
+}
 
-  if (titulo.length < 3) {
-    document.querySelector("#recursoTitulo").classList.add("con-error");
-    mostrarMensaje("#mensajeRecurso", "Escriba un título de al menos 3 letras.", "error");
-    return;
-  }
+async function loadRecursos() {
+    const loader = document.getElementById('tableLoader');
+    const table = document.getElementById('recursosTable');
 
-  if (object.categoria === "") {
-    document.querySelector("#recursoCategoria").classList.add("con-error");
-    mostrarMensaje("#mensajeRecurso", "Seleccione una categoría.", "error");
-    return;
-  }
+    loader.classList.remove('d-none');
+    table.classList.add('d-none');
 
-  if (object.duracion !== "" && (duracion < 1 || duracion > 120)) {
-    document.querySelector("#recursoDuracion").classList.add("con-error");
-    mostrarMensaje("#mensajeRecurso", "La duración debe estar entre 1 y 120 minutos.", "error");
-    return;
-  }
+    try {
 
-  const publicado = object.publicar === "on";
+        const response = await fetch(`${BASE_URL}/recurso/apiList`);
+        recursos = await response.json();
 
-  totalRecursos++;
-  recursos.unshift({
-    titulo: titulo,
-    descripcion: object.descripcion.trim(),
-    categoria: object.categoria,
-    formato: object.formato,
-    duracion: duracion,
-    consultas: 0,
-    publicado: publicado,
-  });
+        const publicados = recursos.filter((recurso) => Number(recurso.publicado) === 1).length;
+        const borradores = recursos.length - publicados;
+        document.getElementById('resumenRecursos').innerHTML =
+            `La biblioteca tiene <strong>${plural(publicados, 'recurso publicado', 'recursos publicados')}</strong> y
+             <strong>${plural(borradores, 'borrador', 'borradores')}</strong>.`;
 
-  mostrarRecursos();
-  form.reset();
-  mostrarMensaje(
-    "#mensajeRecurso",
-    publicado ? "Recurso publicado." : "Recurso guardado como borrador.",
-    "exito",
-  );
-});
+        mostrarRecursos();
 
-formRecurso.addEventListener("reset", () => {
-  limpiarErrores(formRecurso);
-});
+    } catch(error) {
+        mostrarAlerta('Error', 'No se lograron cargar los recursos', 'error');
+    } finally {
+        loader.classList.add('d-none');
+        table.classList.remove('d-none');
+    }
 
-formRecurso.querySelectorAll(".campo").forEach((campo) => {
-  campo.addEventListener("input", () => {
-    campo.classList.remove("con-error");
-    mostrarMensaje("#mensajeRecurso", "", "");
-  });
-});
+}
 
-// ==================== INICIO ====================
+function mostrarRecursos() {
+    const tbody = document.getElementById('recursosBody');
+    tbody.innerHTML = '';
 
-mostrarRecursos();
+    const visibles = recursos.filter((recurso) => {
+        return filtroRecursos.categoria === "todas" || String(recurso.categoria_id) === filtroRecursos.categoria;
+    });
+
+    visibles.forEach(recurso => {
+        const publicado = Number(recurso.publicado) === 1;
+        const consultas = Number(recurso.consultas);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><span class="td-nombre">${escaparHtml(recurso.titulo)}</span><br><span class="td-sub">${escaparHtml(recurso.descripcion)}</span></td>
+            <td>${escaparHtml(recurso.categoria)}<br><span class="td-sub">${formatos[recurso.formato]} · ${recurso.duracion} min</span></td>
+            <td class="${consultas ? '' : 'td-gris'}">${consultas || '—'}</td>
+            <td><span class="estado ${publicado ? 'activa' : 'pendiente'}">${publicado ? 'Publicado' : 'Borrador'}</span></td>
+            <td class="celda-acciones"><button class="btn-texto" onclick="editRecurso(${recurso.id})">Editar</button></td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById('recursosVacio').classList.toggle('d-none', visibles.length > 0);
+    document.getElementById('recursosConteo').innerText = textoConteo(
+        visibles.length,
+        recursos.length,
+        'recursos',
+        filtroRecursos.categoria !== 'todas',
+    );
+}
+
+
+async function editRecurso(id) {
+    try {
+        const response = await fetch(`${BASE_URL}/recurso/apiShow/${id}`);
+        const result = await response.json();
+
+        if (result.success) {
+            const recurso = result.data;
+            document.getElementById('recursoId').value = recurso.id;
+            document.getElementById('recursoTitulo').value = recurso.titulo;
+            document.getElementById('recursoCategoria').value = recurso.categoria_id;
+            document.getElementById('recursoFormato').value = recurso.formato;
+            document.getElementById('recursoDuracion').value = recurso.duracion;
+            document.getElementById('recursoDescripcion').value = recurso.descripcion;
+            document.getElementById('recursoContenido').value = recurso.contenido ?? '';
+            document.getElementById('recursoUrl').value = recurso.url ?? '';
+            document.getElementById('recursoPublicar').checked = Number(recurso.publicado) === 1;
+
+            document.getElementById('formTitle').textContent = 'Editar recurso';
+            document.getElementById('btnLimpiar').textContent = 'Cancelar edición';
+            document.getElementById('recursoTitulo').focus();
+        } else {
+            mostrarAlerta('Error', result.message, 'error');
+        }
+    } catch (error) {
+        mostrarAlerta('Error', 'No se pudo cargar el recurso', 'error');
+    }
+}
