@@ -36,7 +36,7 @@ const marcarError = (campo, texto) => {
   campo.focus();
 };
 
-formRegistro.addEventListener("submit", (event) => {
+formRegistro.addEventListener("submit", async (event) => {
   event.preventDefault();
   limpiarErrores(formRegistro);
   const cumple = revisarRequisitos();
@@ -73,9 +73,39 @@ formRegistro.addEventListener("submit", (event) => {
     return;
   }
 
-  event.target.reset();
-  revisarRequisitos();
-  mostrarMensaje("#mensajeRegistro", "Cuenta creada. Ya puede iniciar sesión.", "exito");
+  const btnCrear = formRegistro.querySelector("button[type=submit]");
+  botonCargando(btnCrear, true, "Creando cuenta...");
+
+  try {
+    const response = await fetch(`${BASE_URL}/auth/apiRegistro`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nombre: nombre.value.trim(),
+        apellidos: apellidos.value.trim(),
+        correo: correo.value.trim(),
+        clave: clave.value,
+        confirmar: confirmar.value,
+        acepto: acepto.checked,
+      }),
+    });
+    const result = await response.json();
+    botonCargando(btnCrear, false, "Crear cuenta");
+
+    if (!result.success) {
+      mostrarMensaje("#mensajeRegistro", `${result.message}.`, "error");
+      return;
+    }
+
+    formRegistro.reset();
+    mostrarMensaje("#mensajeRegistro", `${result.message}. Lo llevamos a iniciar sesión...`, "exito");
+    setTimeout(() => {
+      location.href = `${BASE_URL}/auth/index`;
+    }, 1500);
+  } catch (error) {
+    botonCargando(btnCrear, false, "Crear cuenta");
+    mostrarMensaje("#mensajeRegistro", "No se logró conectar con el servidor. Intente de nuevo.", "error");
+  }
 });
 
 formRegistro.addEventListener("reset", () => {

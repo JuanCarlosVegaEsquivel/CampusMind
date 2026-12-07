@@ -1,15 +1,9 @@
 // ==================== PÚBLICA: INICIAR SESIÓN ====================
 
-// Destino de cada rol (la parte del estudiante la hace otra persona del equipo)
-const destinos = {
-  profesional: "../../Modulo Profesional/jornada/jornada.html",
-  admin: "../../Modulo Administrador/estadisticas/estadisticas.html",
-};
-
 const formLogin = document.querySelector("#formLogin");
 const correo = document.querySelector("#correo");
 const clave = document.querySelector("#clave");
-const rol = document.querySelector("#rol");
+const btnEntrar = formLogin.querySelector("button[type=submit]");
 
 [correo, clave].forEach((campo) => {
   campo.addEventListener("input", () => {
@@ -18,7 +12,7 @@ const rol = document.querySelector("#rol");
   });
 });
 
-formLogin.addEventListener("submit", (event) => {
+formLogin.addEventListener("submit", async (event) => {
   event.preventDefault();
   limpiarErrores(formLogin);
 
@@ -36,15 +30,30 @@ formLogin.addEventListener("submit", (event) => {
     return;
   }
 
-  const destino = destinos[rol.value];
+  botonCargando(btnEntrar, true, "Entrando...");
 
-  if (!destino) {
-    mostrarMensaje("#mensajeLogin", "Datos correctos. El espacio del estudiante lo diseña otra parte del equipo.", "exito");
-    return;
+  try {
+    const response = await fetch(`${BASE_URL}/auth/apiLogin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ correo: correo.value.trim(), clave: clave.value }),
+    });
+    const result = await response.json();
+
+    if (!result.success) {
+      botonCargando(btnEntrar, false, "Iniciar sesión");
+      mostrarMensaje("#mensajeLogin", `${result.message}.`, "error");
+      clave.value = "";
+      clave.focus();
+      return;
+    }
+
+    mostrarMensaje("#mensajeLogin", `${result.message}. Entrando a su espacio...`, "exito");
+    setTimeout(() => {
+      location.href = result.url;
+    }, 700);
+  } catch (error) {
+    botonCargando(btnEntrar, false, "Iniciar sesión");
+    mostrarMensaje("#mensajeLogin", "No se logró conectar con el servidor. Intente de nuevo.", "error");
   }
-
-  mostrarMensaje("#mensajeLogin", "Datos correctos. Entrando a su espacio...", "exito");
-  setTimeout(() => {
-    location.href = destino;
-  }, 900);
 });
