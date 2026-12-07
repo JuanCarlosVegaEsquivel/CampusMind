@@ -28,7 +28,7 @@ const funciones = [
 ];
 
 const pasos = [
-  { titulo: "Cree su cuenta", texto: "Use su correo institucional. Si prefiere, elija un seudónimo." },
+  { titulo: "Cree su cuenta", texto: "Use su correo institucional y una contraseña segura." },
   { titulo: "Registre cómo se siente", texto: "Un check-in rápido cada día basta para ver patrones." },
   { titulo: "Reciba apoyo a tiempo", texto: "Consulte recursos o agende una cita antes de que el estrés se acumule." },
 ];

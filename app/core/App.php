@@ -1,6 +1,6 @@
 <?php
 class App {
-    protected $controller = 'AuthController';
+    protected $controller = 'PaginaController';
     protected $method = 'index';
     protected $params = [];
 
@@ -10,6 +10,11 @@ class App {
         if (isset($url[0]) && file_exists('../app/controllers/' . ucfirst($url[0]) . 'Controller.php')) {
             $this->controller = ucfirst($url[0]) . 'Controller';
             unset($url[0]);
+        } elseif (!empty($url[0])) {
+            // La dirección no existe: se muestra la página de error 404
+            $this->controller = 'PaginaController';
+            $this->method = 'error';
+            $url = [];
         }
 
         require_once '../app/controllers/' . $this->controller . '.php';

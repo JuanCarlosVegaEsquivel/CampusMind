@@ -6,7 +6,7 @@ const secciones = [
     titulo: "Qué datos guardamos",
     parrafos: ["Guardamos únicamente lo necesario para que la plataforma funcione:"],
     lista: [
-      "Sus datos de cuenta: nombre, correo institucional y, si lo elige, un seudónimo.",
+      "Sus datos de cuenta: nombre, apellidos y correo institucional.",
       "Sus registros de ánimo y estrés, y las notas que usted agregue.",
       "Sus exámenes y entregas del calendario académico.",
       "Sus citas con profesionales.",
